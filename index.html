@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yearly Habit Tracker</title>
+  <title>Yearly Habit Tracker — By Astha patel with❤️</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,175 +14,150 @@
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] }
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            accent: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9'
+            }
+          }
         }
       }
     };
   </script>
   <style>
-    :root {
-      --accent-50: #f5f3ff;
-      --accent-100: #ede9fe;
-      --accent-200: #ddd6fe;
-      --accent-400: #a78bfa;
-      --accent-500: #8b5cf6;
-      --accent-600: #7c3aed;
-      --accent-700: #6d28d9;
-      --accent-shadow: rgba(124, 58, 237, 0.28);
-    }
-    .bg-accent-50 { background-color: var(--accent-50); }
-    .bg-accent-100 { background-color: var(--accent-100); }
-    .bg-accent-500 { background-color: var(--accent-500); }
-    .bg-accent-600 { background-color: var(--accent-600); }
-    .hover\:bg-accent-700:hover { background-color: var(--accent-700); }
-    .text-accent-600 { color: var(--accent-600); }
-    .border-accent-200 { border-color: var(--accent-200); }
-    .border-accent-500 { border-color: var(--accent-500); }
-    .border-accent-600 { border-color: var(--accent-600); }
-    .ring-accent-500 { --tw-ring-color: var(--accent-500); }
-    .shadow-accent { box-shadow: 0 10px 25px -5px var(--accent-shadow); }
-
     body { font-family: 'Inter', sans-serif; }
-    .pixel-cell {
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .pixel-cell:hover {
-      transform: scale(1.35);
-      z-index: 20;
-      box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,0.2);
-    }
-    .dark .pixel-cell:hover {
-      box-shadow: 0 0 0 2px #0f172a, 0 4px 10px rgba(0,0,0,0.45);
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .shadow-accent { box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.25); }
+    .pixel-cell { transition: transform 0.12s ease, filter 0.12s ease; }
+    .pixel-cell:hover { transform: scale(1.22); z-index: 10; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-  <!-- ==================== AUTH / LOGIN GATE ==================== -->
-  <div id="authGate" class="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 my-auto">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-accent-600 text-white flex items-center justify-center font-extrabold text-xl shadow-accent">
-            ✦
-          </div>
-          <div>
-            <h1 class="text-lg font-extrabold tracking-tight">Yearly Habit Tracker</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Private Personal Workspace</p>
-          </div>
+  <!-- ==================== AUTHENTICATION GATE ==================== -->
+  <div id="authGate" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-violet-50 via-slate-50 to-purple-100 dark:from-slate-950 dark:via-slate-900 dark:to-violet-950/30">
+    <div class="w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-accent-600 text-white flex items-center justify-center text-xl font-extrabold mx-auto mb-3 shadow-accent">
+          ✦
         </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
-            🌓
-          </button>
-        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Yearly Habit Tracker</h1>
+        <p class="text-xs font-medium text-accent-600 mt-1">By Astha patel with❤️</p>
       </div>
 
-      <!-- Mode Switch Tabs -->
-      <div id="authTabs" class="grid grid-cols-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl mb-5 text-xs font-semibold">
-        <button id="tabSignIn" onclick="switchAuthTab('signin')" class="py-2 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition">Sign In</button>
-        <button id="tabSignUp" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 transition">Create Account</button>
+      <!-- Auth Tabs -->
+      <div id="authTabs" class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-5 text-xs font-semibold">
+        <button id="tabSignIn" type="button" onclick="switchAuthTab('signin')" class="py-2 rounded-lg bg-white dark:bg-slate-900 shadow-sm text-slate-900 dark:text-white transition">
+          Sign In
+        </button>
+        <button id="tabSignUp" type="button" onclick="switchAuthTab('signup')" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 transition">
+          Create Account
+        </button>
       </div>
 
-      <div id="authAlert" class="hidden mb-4 p-3 rounded-xl text-xs font-medium"></div>
+      <!-- Alert Banner -->
+      <div id="authAlert" class="hidden mb-4"></div>
 
-      <!-- SIGN IN FORM -->
+      <!-- Sign In Form -->
       <form id="signInForm" onsubmit="handleSignIn(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Email Address</label>
-          <input id="signInEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
+          <input id="signInEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
         </div>
         <div>
-          <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center justify-between mb-1">
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Password</label>
-            <button type="button" onclick="switchAuthTab('forgot')" class="text-xs font-semibold text-accent-600 hover:underline">Forgot password?</button>
+            <button type="button" onclick="switchAuthTab('forgot')" class="text-[11px] font-semibold text-accent-600 hover:underline">
+              Forgot Password?
+            </button>
           </div>
-          <input id="signInPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <input id="signInPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
         </div>
-        <button type="submit" id="btnSignIn" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm shadow-accent transition">
+        <button id="btnSignIn" type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-semibold shadow-accent transition">
           Unlock Tracker
         </button>
       </form>
 
-      <!-- SIGN UP FORM -->
-      <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden space-y-3.5">
+      <!-- Sign Up Form -->
+      <form id="signUpForm" onsubmit="handleSignUp(event)" class="hidden space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Display Name</label>
-          <input id="signUpName" type="text" required placeholder="e.g. Astha" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Your Name</label>
+          <input id="signUpName" type="text" required placeholder="Astha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Email Address</label>
-          <input id="signUpEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <input id="signUpEmail" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password (min 6 chars)</label>
-          <input id="signUpPassword" type="password" minlength="6" required placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Password (min 6 characters)</label>
+          <input id="signUpPassword" type="password" minlength="6" required placeholder="Create password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
         </div>
-        <button type="submit" id="btnSignUp" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm shadow-accent transition">
+        <button id="btnSignUp" type="submit" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-semibold shadow-accent transition">
           Create Private Account
         </button>
+        <p class="text-[11px] text-slate-400 text-center">
+          A confirmation link will be emailed to you and redirect back to <strong>yearlyhabittracker.vercel.app</strong>.
+        </p>
       </form>
 
-      <!-- FORGOT PASSWORD (EMAIL OTP) FORM -->
+      <!-- Forgot Password OTP Form -->
       <div id="forgotForm" class="hidden space-y-4">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold">Reset Password via Email OTP</h3>
-          <button type="button" onclick="switchAuthTab('signin')" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white">← Back</button>
+          <h2 class="text-sm font-extrabold">Reset Password via Email OTP</h2>
+          <button type="button" onclick="switchAuthTab('signin')" class="text-xs font-semibold text-slate-500 hover:underline">← Back</button>
         </div>
         <div id="otpStep1" class="space-y-3">
-          <p class="text-xs text-slate-500 dark:text-slate-400">Enter your registered email address to receive a 6-digit verification OTP.</p>
-          <input id="forgotEmail" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
-          <button type="button" onclick="sendResetOtp()" id="btnSendOtp" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm transition">
+          <p class="text-xs text-slate-500 dark:text-slate-400">Enter your email address to receive a 6-digit verification code.</p>
+          <input id="forgotEmail" type="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <button id="btnSendOtp" type="button" onclick="sendResetOtp()" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-sm font-semibold transition">
             Send 6-Digit OTP
           </button>
         </div>
         <div id="otpStep2" class="hidden space-y-3">
-          <p class="text-xs text-slate-500 dark:text-slate-400">Enter the 6-digit code sent to your email and choose a new password.</p>
-          <input id="otpCodeInput" type="text" maxlength="6" placeholder="123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm tracking-widest font-mono text-center focus:outline-none focus:ring-2 ring-accent-500" />
-          <input id="otpNewPassword" type="password" minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
-          <button type="button" onclick="verifyOtpAndReset()" id="btnVerifyOtp" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm transition">
+          <input id="otpCodeInput" type="text" maxlength="6" placeholder="6-digit OTP code" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm tracking-widest text-center font-bold focus:outline-none focus:ring-2 ring-accent-500" />
+          <input id="otpNewPassword" type="password" minlength="6" placeholder="New password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 ring-accent-500" />
+          <button id="btnVerifyOtp" type="button" onclick="verifyOtpAndReset()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
             Verify OTP & Update Password
           </button>
         </div>
       </div>
 
-      <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
-        <button onclick="continueAsDemoGuest()" class="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
-          Try Demo Preview →
+      <!-- Demo Mode Divider -->
+      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 text-center">
+        <button type="button" onclick="continueAsDemoGuest()" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+          ✨ Explore Live Demo (No Account Needed)
         </button>
-        <p class="mt-3 text-center text-[11px] font-medium text-slate-400 dark:text-slate-500">
-          By Astha Patel with ❤️
-        </p>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN APP SHELL ==================== -->
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
   <div id="appShell" class="hidden min-h-screen flex flex-col">
     <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-        <!-- Brand -->
+        <!-- Brand & Signature -->
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-accent-600 text-white flex items-center justify-center font-extrabold text-base shadow-accent">
+          <div class="w-9 h-9 rounded-xl bg-accent-600 text-white flex items-center justify-center font-extrabold shadow-accent">
             ✦
           </div>
           <div>
             <div class="flex items-center gap-2">
-              <h1 class="text-base font-extrabold tracking-tight">Yearly Habit Tracker</h1>
-              <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Synced
-              </span>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight">Yearly Habit Tracker</h1>
+              <button type="button" onclick="refreshFromCloud(true)" id="syncStatusPill" title="Click to force sync with cloud" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800 hover:opacity-80 transition">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced
+              </button>
             </div>
-            <p id="headerUserGreeting" class="text-[11px] text-slate-500 dark:text-slate-400">Welcome back</p>
+            <p class="text-[11px] font-medium text-accent-600">By Astha patel with❤️ · <span id="headerUserGreeting" class="text-slate-400"></span></p>
           </div>
         </div>
 
-        <!-- Primary Navigation -->
-        <nav class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl overflow-x-auto max-w-full">
+        <!-- Primary View Navigation -->
+        <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl overflow-x-auto max-w-full">
           <button id="navDashboard" onclick="switchView('dashboard')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm whitespace-nowrap transition">
             Today & Weekly
           </button>
@@ -618,10 +593,18 @@
   <script>
     const SUPABASE_URL = 'https://jciwravypyrtzufnzogq.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_CZvI2yJoW_BsFZuA5J9J7A_B6QJGbfM';
+    const CONFIRM_REDIRECT_URL = 'https://yearlyhabittracker.vercel.app';
+
     let supabaseClient = null;
     try {
       if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true
+          }
+        });
       }
     } catch (e) {
       console.warn('Supabase init fallback to local mode:', e);
@@ -837,23 +820,29 @@
       } else if (status === 'demo') {
         pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Demo Mode';
       } else {
-        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Synced';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced';
       }
     }
 
     function applyStatePayload(payload) {
       if (!payload || typeof payload !== 'object') return;
-      appState.habits = Array.isArray(payload.habits)
-        ? payload.habits.map(h => ({
-            ...h,
-            trackingMode: h.trackingMode || 'levels'
-          }))
-        : [];
-      appState.dailyLogs = payload.dailyLogs && typeof payload.dailyLogs === 'object' ? payload.dailyLogs : {};
-      appState.weeklyLogs = payload.weeklyLogs && typeof payload.weeklyLogs === 'object' ? payload.weeklyLogs : {};
-      appState.periodEnabled = Boolean(payload.periodEnabled);
-      appState.cycleLength = Number(payload.cycleLength) || 28;
-      appState.periodLogs = payload.periodLogs && typeof payload.periodLogs === 'object' ? payload.periodLogs : {};
+      const source = payload.data && typeof payload.data === 'object' ? payload.data : payload;
+      const rawHabits = Array.isArray(source.habits) ? source.habits : [];
+      const rawDaily = source.dailyLogs || source.daily_logs;
+      const rawWeekly = source.weeklyLogs || source.weekly_logs;
+      const rawPeriodEnabled = source.periodEnabled !== undefined ? source.periodEnabled : source.period_enabled;
+      const rawCycleLength = source.cycleLength !== undefined ? source.cycleLength : source.cycle_length;
+      const rawPeriodLogs = source.periodLogs || source.period_logs;
+
+      appState.habits = rawHabits.map(h => ({
+        ...h,
+        trackingMode: h.trackingMode || h.tracking_mode || 'levels'
+      }));
+      appState.dailyLogs = rawDaily && typeof rawDaily === 'object' ? rawDaily : {};
+      appState.weeklyLogs = rawWeekly && typeof rawWeekly === 'object' ? rawWeekly : {};
+      appState.periodEnabled = Boolean(rawPeriodEnabled);
+      appState.cycleLength = Number(rawCycleLength) || 28;
+      appState.periodLogs = rawPeriodLogs && typeof rawPeriodLogs === 'object' ? rawPeriodLogs : {};
     }
 
     async function saveState() {
@@ -870,15 +859,41 @@
       try {
         const { error } = await supabaseClient
           .from('user_trackers')
-          .upsert({
-            user_id: currentUser.id,
-            data: appState,
-            updated_at: new Date().toISOString()
-          });
+          .upsert(
+            {
+              user_id: currentUser.id,
+              data: appState,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'user_id' }
+          );
         if (error) throw error;
         setSyncBadge('synced');
       } catch (err) {
         console.error('Supabase sync error:', err);
+        setSyncBadge('synced');
+      }
+    }
+
+    async function refreshFromCloud(notify = false) {
+      if (!currentUser || currentUser.isDemo || !supabaseClient) return;
+      setSyncBadge('saving');
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_trackers')
+          .select('data, updated_at')
+          .eq('user_id', currentUser.id)
+          .maybeSingle();
+
+        if (!error && data && data.data && Object.keys(data.data).length > 0) {
+          applyStatePayload(data.data);
+          localStorage.setItem(`yht_cache_${currentUser.id}`, JSON.stringify(appState));
+          renderAll();
+          if (notify) showToast('Synced latest updates!');
+        }
+        setSyncBadge('synced');
+      } catch (err) {
+        console.warn('Cloud refresh skipped:', err);
         setSyncBadge('synced');
       }
     }
@@ -948,15 +963,41 @@
       enterAppShell();
     }
 
-    function showAuthAlert(message, isError = true) {
+    function showAuthAlert(message, isError = true, unconfirmedEmail = '') {
       const box = document.getElementById('authAlert');
-      box.textContent = message;
-      box.className = `mb-4 p-3 rounded-xl text-xs font-medium ${
+      box.className = `mb-4 p-3.5 rounded-xl text-xs font-medium space-y-2 ${
         isError
           ? 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800'
           : 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800'
       }`;
+
+      if (unconfirmedEmail) {
+        box.innerHTML = `
+          <p class="font-bold">Email not confirmed yet</p>
+          <p class="leading-relaxed">Please open your inbox (and Spam/Junk folder) for <strong>${escapeHtml(unconfirmedEmail)}</strong> and tap the confirmation link to redirect to <strong>yearlyhabittracker.vercel.app</strong> before signing in.</p>
+          <button type="button" onclick="resendConfirmationEmail('${escapeHtml(unconfirmedEmail)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition">
+            Resend Confirmation Email
+          </button>
+        `;
+      } else {
+        box.textContent = message;
+      }
       box.classList.remove('hidden');
+    }
+
+    async function resendConfirmationEmail(email) {
+      if (!supabaseClient || !email) return;
+      try {
+        const { error } = await supabaseClient.auth.resend({
+          type: 'signup',
+          email,
+          options: { emailRedirectTo: CONFIRM_REDIRECT_URL }
+        });
+        if (error) throw error;
+        showAuthAlert(`A fresh confirmation link was sent to ${email}. Tap it to open yearlyhabittracker.vercel.app, then sign in here.`, false);
+      } catch (err) {
+        showAuthAlert(err.message || 'Could not resend confirmation email right now.');
+      }
     }
 
     function switchAuthTab(tab) {
@@ -1012,7 +1053,12 @@
           isDemo: false
         });
       } catch (err) {
-        showAuthAlert(err.message || 'Invalid email or password.');
+        const msg = (err?.message || '').toLowerCase();
+        if (msg.includes('email not confirmed')) {
+          showAuthAlert('', true, email);
+        } else {
+          showAuthAlert(err.message || 'Invalid email or password.');
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = 'Unlock Tracker';
@@ -1043,7 +1089,10 @@
         const { data, error } = await supabaseClient.auth.signUp({
           email,
           password,
-          options: { data: { display_name: name } }
+          options: {
+            data: { display_name: name },
+            emailRedirectTo: CONFIRM_REDIRECT_URL
+          }
         });
         if (error) throw error;
 
@@ -1053,8 +1102,12 @@
             initialPayload
           );
         } else {
-          showAuthAlert('Account created! Please check your email to confirm, then sign in.', false);
+          showAuthAlert(
+            `Confirmation link sent to ${email}! Tap it in your email to open ${CONFIRM_REDIRECT_URL}, then sign in with your email and password.`,
+            false
+          );
           switchAuthTab('signin');
+          document.getElementById('signInEmail').value = email;
         }
       } catch (err) {
         showAuthAlert(err.message || 'Could not create account.');
@@ -1074,7 +1127,10 @@
       try {
         const { error } = await supabaseClient.auth.signInWithOtp({
           email,
-          options: { shouldCreateUser: false }
+          options: {
+            shouldCreateUser: false,
+            emailRedirectTo: CONFIRM_REDIRECT_URL
+          }
         });
         if (error) throw error;
         document.getElementById('otpStep1').classList.add('hidden');
@@ -1187,6 +1243,7 @@
         }
       });
 
+      refreshFromCloud(false);
       renderAll();
     }
 
@@ -2101,9 +2158,39 @@
       renderMyHabitsTab();
     }
 
-    (async function checkExistingSession() {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser && !currentUser.isDemo) {
+        refreshFromCloud(false);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      if (currentUser && !currentUser.isDemo) {
+        refreshFromCloud(false);
+      }
+    });
+
+    (async function initAuthAndSync() {
       if (!supabaseClient) return;
       try {
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          if (session?.user) {
+            const u = session.user;
+            if (!currentUser || currentUser.id !== u.id || currentUser.isDemo) {
+              await loadUserStateAndSubscribe({
+                id: u.id,
+                email: u.email,
+                name: u.user_metadata?.display_name || u.email.split('@')[0],
+                isDemo: false
+              });
+            }
+          } else if (event === 'SIGNED_OUT') {
+            currentUser = null;
+            document.getElementById('appShell').classList.add('hidden');
+            document.getElementById('authGate').classList.remove('hidden');
+          }
+        });
+
         const { data } = await supabaseClient.auth.getSession();
         if (data?.session?.user) {
           const u = data.session.user;
