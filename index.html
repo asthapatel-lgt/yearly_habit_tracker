@@ -203,22 +203,15 @@
           <button id="navMyHabits" onclick="switchView('myhabits')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white whitespace-nowrap transition">
             My Habits
           </button>
-          <button onclick="openHabitModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-accent-600 hover:bg-accent-700 text-white shadow-sm whitespace-nowrap transition">
-            + Add Habit
-          </button>
         </nav>
 
-        <!-- Theme & Lock Controls -->
+        <!-- Theme & Logout Controls -->
         <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl" title="Purple Theme">
-            <span class="w-3.5 h-3.5 rounded-full bg-violet-600"></span>
-            <span class="text-[11px] font-bold text-violet-700 dark:text-violet-300">Purple</span>
-          </div>
           <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs transition" title="Toggle Light/Dark Mode">
             🌓
           </button>
-          <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs font-semibold transition" title="Lock & Sign Out">
-            🔒 Lock
+          <button onclick="handleSignOut()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 text-xs font-semibold whitespace-nowrap transition" title="Sign Out">
+            Logout →
           </button>
         </div>
       </div>
@@ -237,7 +230,7 @@
                 📅 <span id="dashboardDateBadge">Today</span>
               </span>
               <h2 class="text-xl font-extrabold tracking-tight" id="dashboardHeadline">Focus on today's small wins.</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click <strong>Done</strong> or pick an <strong>L1–L4</strong> level right beside each habit name.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Click <strong>Done</strong> or pick an intensity option right beside each habit name.</p>
             </div>
             <div class="mt-4 flex flex-wrap items-center gap-2">
               <button onclick="openHabitModal()" class="px-3.5 py-2 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs font-semibold transition">
@@ -539,7 +532,7 @@
         <div class="grid grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Icon</label>
-            <input id="habitEmojiInput" type="text" maxlength="4" value="✨" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-lg" />
+            <input id="habitEmojiInput" type="text" maxlength="8" value="✨" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-center text-lg" />
           </div>
           <div class="col-span-3">
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Habit / Task Name</label>
@@ -547,18 +540,7 @@
           </div>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setHabitEmoji('📚')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">📚</button>
-          <button type="button" onclick="setHabitEmoji('💪')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">💪</button>
-          <button type="button" onclick="setHabitEmoji('💧')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">💧</button>
-          <button type="button" onclick="setHabitEmoji('🧘‍♀️')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🧘‍♀️</button>
-          <button type="button" onclick="setHabitEmoji('💻')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">💻</button>
-          <button type="button" onclick="setHabitEmoji('🧹')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🧹</button>
-          <button type="button" onclick="setHabitEmoji('🥗')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🥗</button>
-          <button type="button" onclick="setHabitEmoji('🩺')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🩺</button>
-          <button type="button" onclick="setHabitEmoji('🎨')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🎨</button>
-          <button type="button" onclick="setHabitEmoji('🌿')" class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm hover:scale-110 transition">🌿</button>
-        </div>
+        <div id="habitEmojiPicker" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"></div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Schedule Type</label>
@@ -591,28 +573,28 @@
             <label class="text-xs font-extrabold text-slate-700 dark:text-slate-200">Color Intensity Key Labels (Lvl 1 → Lvl 4)</label>
             <select onchange="applyIntensityPreset(this.value)" class="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold">
               <option value="">Quick Presets...</option>
-              <option value="pages">Reading (10p → 50p+)</option>
-              <option value="duration">Duration (15m → 60m+)</option>
-              <option value="sessions">Weekly (1x → 4x+)</option>
+              <option value="pages">Reading (10 pages → 50+ pages)</option>
+              <option value="duration">Duration (15 mins → 60+ mins)</option>
+              <option value="sessions">Weekly (1 session → 4+ sessions)</option>
               <option value="effort">Effort (Light → Peak)</option>
             </select>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <div class="flex items-center gap-2">
               <span id="previewSwatch1" class="w-4 h-4 rounded shrink-0"></span>
-              <input id="intensityLabel1" type="text" placeholder="Lvl 1 (e.g. 10 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input id="intensityLabel1" type="text" placeholder="Option 1 (e.g. 10 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
             </div>
             <div class="flex items-center gap-2">
               <span id="previewSwatch2" class="w-4 h-4 rounded shrink-0"></span>
-              <input id="intensityLabel2" type="text" placeholder="Lvl 2 (e.g. 20 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input id="intensityLabel2" type="text" placeholder="Option 2 (e.g. 20 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
             </div>
             <div class="flex items-center gap-2">
               <span id="previewSwatch3" class="w-4 h-4 rounded shrink-0"></span>
-              <input id="intensityLabel3" type="text" placeholder="Lvl 3 (e.g. 35 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input id="intensityLabel3" type="text" placeholder="Option 3 (e.g. 35 pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
             </div>
             <div class="flex items-center gap-2">
               <span id="previewSwatch4" class="w-4 h-4 rounded shrink-0"></span>
-              <input id="intensityLabel4" type="text" placeholder="Lvl 4 (e.g. 50+ pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input id="intensityLabel4" type="text" placeholder="Option 4 (e.g. 50+ pages)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
             </div>
           </div>
         </div>
@@ -653,6 +635,13 @@
       console.warn('Supabase init fallback to local mode:', e);
     }
 
+    const HABIT_EMOJIS = [
+      '💆🏻‍♀️', '💇🏻‍♀️', '🧖🏻‍♀️', '🧘🏻‍♀️', '🏋🏻‍♀️', '🏃🏻‍♀️', '💪🏻', '🦵🏻', '👂🏻', '💧',
+      '🤹🏻', '💃🏻', '🧹', '🚿', '🧻', '🚗', '💊', '📰', '📖', '🖋️',
+      '🥗', '🎵', '✨', '🎉', '🎁', '🧿', '☘️', '💰', '👩🏻', '👨🏻',
+      '👶🏻', '🐾', '❤️', '💜', '💟', '🫶🏻'
+    ];
+
     const HABIT_COLORS = [
       { id: 'violet',  name: 'Violet',  hex: '#7c3aed', shades: ['#ede9fe', '#c4b5fd', '#8b5cf6', '#6d28d9'] },
       { id: 'purple',  name: 'Purple',  hex: '#9333ea', shades: ['#f3e8ff', '#d8b4fe', '#a855f7', '#7e22ce'] },
@@ -661,12 +650,29 @@
       { id: 'teal',    name: 'Teal',    hex: '#0d9488', shades: ['#ccfbf1', '#5eead4', '#14b8a6', '#0f766e'] },
       { id: 'fuchsia', name: 'Fuchsia', hex: '#c026d3', shades: ['#fae8ff', '#f0abfc', '#d946ef', '#a21caf'] },
       { id: 'rose',    name: 'Rose',    hex: '#e11d48', shades: ['#ffe4e6', '#fda4af', '#f43f5e', '#be123c'] },
-      { id: 'cyan',    name: 'Cyan',    hex: '#0891b2', shades: ['#cffafe', '#67e8f9', '#06b6d4', '#0e7490'] }
+      { id: 'cyan',    name: 'Cyan',    hex: '#0891b2', shades: ['#cffafe', '#67e8f9', '#06b6d4', '#0e7490'] },
+      { id: 'sky',     name: 'Sky',     hex: '#0284c7', shades: ['#e0f2fe', '#7dd3fc', '#0ea5e9', '#0369a1'] },
+      { id: 'indigo',  name: 'Indigo',  hex: '#4f46e5', shades: ['#e0e7ff', '#a5b4fc', '#6366f1', '#4338ca'] },
+      { id: 'lime',    name: 'Lime',    hex: '#65a30d', shades: ['#ecfccb', '#bef264', '#84cc16', '#4d7c0f'] },
+      { id: 'orange',  name: 'Orange',  hex: '#ea580c', shades: ['#ffedd5', '#fdba74', '#f97316', '#c2410c'] },
+      { id: 'pink',    name: 'Pink',    hex: '#db2777', shades: ['#fce7f3', '#f9a8d4', '#ec4899', '#be185d'] },
+      { id: 'red',     name: 'Red',     hex: '#dc2626', shades: ['#fee2e2', '#fca5a5', '#ef4444', '#b91c1c'] },
+      { id: 'yellow',  name: 'Yellow',  hex: '#ca8a04', shades: ['#fef9c3', '#fde047', '#eab308', '#a16207'] },
+      { id: 'slate',   name: 'Slate',   hex: '#475569', shades: ['#e2e8f0', '#94a3b8', '#64748b', '#334155'] }
     ];
 
     function getHabitColorObj(colorId) {
       return HABIT_COLORS.find(c => c.id === colorId) || HABIT_COLORS[0];
     }
+
+    function renderEmojiPicker() {
+      const picker = document.getElementById('habitEmojiPicker');
+      if (!picker) return;
+      picker.innerHTML = HABIT_EMOJIS.map(em =>
+        `<button type="button" onclick="setHabitEmoji('${em}')" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-sm hover:scale-110 transition">${em}</button>`
+      ).join('');
+    }
+    renderEmojiPicker();
 
     function formatDateKey(dateObj) {
       const y = dateObj.getFullYear();
@@ -731,7 +737,7 @@
         {
           id: 'h_read',
           name: 'Read Books',
-          emoji: '📚',
+          emoji: '📖',
           frequency: 'daily',
           trackingMode: 'levels',
           color: 'violet',
@@ -740,7 +746,7 @@
         {
           id: 'h_workout',
           name: 'Morning Movement',
-          emoji: '💪',
+          emoji: '💪🏻',
           frequency: 'daily',
           trackingMode: 'done',
           color: 'purple',
@@ -758,7 +764,7 @@
         {
           id: 'h_review',
           name: 'Weekly Reset & Plan',
-          emoji: '🗓️',
+          emoji: '🖋️',
           frequency: 'weekly',
           trackingMode: 'done',
           color: 'emerald',
@@ -1305,16 +1311,17 @@
           const active = currentLvl === lvl;
           const shade = colorObj.shades[lvl - 1];
           const textCol = lvl >= 3 ? '#ffffff' : '#0f172a';
+          const btnText = labels[lvl - 1] || `Level ${lvl}`;
           const styleAttr = active
             ? `background-color: ${shade}; color: ${textCol}; border-color: ${colorObj.hex};`
             : `border-color: ${shade};`;
           return `
-            <button type="button" onclick="setHabitLevel('${h.id}', ${lvl})" title="${escapeHtml(labels[lvl - 1])}" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition ${
+            <button type="button" onclick="setHabitLevel('${h.id}', ${lvl})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
               active
                 ? 'ring-2 ring-offset-1 dark:ring-offset-slate-900 scale-105'
                 : 'bg-slate-50 dark:bg-slate-800/70 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }" style="${styleAttr}">
-              L${lvl}${labels[lvl - 1] && labels[lvl - 1] !== `Level ${lvl}` ? ` · ${escapeHtml(labels[lvl - 1])}` : ''}
+              ${escapeHtml(btnText)}
             </button>
           `;
         }).join('');
@@ -1368,7 +1375,7 @@
 
       const dailyListEl = document.getElementById('dailyHabitsList');
       if (dailyHabits.length === 0) {
-        dailyListEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No daily habits yet. Click <strong>+ Add Habit</strong> to create one.</div>`;
+        dailyListEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No daily habits yet. Click <strong>+ New Habit or Task</strong> to create one.</div>`;
       } else {
         dailyListEl.innerHTML = dailyHabits.map(h => {
           const lvl = Number(appState.dailyLogs?.[h.id]?.[todayKey] || 0);
@@ -1524,7 +1531,7 @@
           ${labels.map((lbl, idx) => `
             <span class="inline-flex items-center gap-1.5 font-medium">
               <span class="w-3.5 h-3.5 rounded" style="background-color: ${colorObj.shades[idx]};"></span>
-              <span>Lvl ${idx + 1}: <strong>${escapeHtml(lbl)}</strong></span>
+              <span><strong>${escapeHtml(lbl)}</strong></span>
             </span>
           `).join('')}
         `;
@@ -1546,7 +1553,7 @@
             ? `background-color: ${isDoneMode ? colorObj.hex : colorObj.shades[lvl - 1]}; color: ${isDoneMode || lvl >= 3 ? '#fff' : '#0f172a'};`
             : '';
           const tip = lvl > 0
-            ? `${wkKey}: ${isDoneMode ? 'Done' : `Lvl ${lvl} (${labels[lvl - 1]})`}`
+            ? `${wkKey}: ${isDoneMode ? 'Done' : labels[lvl - 1]}`
             : `${wkKey}: Not logged`;
           cellsHtml += `
             <div title="${escapeHtml(tip)}" class="pixel-cell h-9 rounded-lg border border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center text-[10px] font-bold ${lvl === 0 ? 'bg-slate-100 dark:bg-slate-800/70 text-slate-400' : ''}" style="${bgStyle}">
@@ -1581,7 +1588,7 @@
               const lvl = Number(logs[dateKey] || 0);
               if (lvl > 0) activeDays++;
               const tip = lvl > 0
-                ? `${dateKey}: ${isDoneMode ? 'Done' : `Lvl ${lvl} (${labels[lvl - 1]})`}`
+                ? `${dateKey}: ${isDoneMode ? 'Done' : labels[lvl - 1]}`
                 : `${dateKey}: Not logged`;
               const bgStyle = lvl > 0 ? `background-color: ${isDoneMode ? colorObj.hex : colorObj.shades[lvl - 1]};` : '';
               html += `
