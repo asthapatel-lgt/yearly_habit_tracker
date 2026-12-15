@@ -21,24 +21,14 @@
   </script>
   <style>
     :root {
-      --accent-50: #eef2ff;
-      --accent-100: #e0e7ff;
-      --accent-200: #c7d2fe;
-      --accent-400: #818cf8;
-      --accent-500: #6366f1;
-      --accent-600: #4f46e5;
-      --accent-700: #4338ca;
-      --accent-shadow: rgba(79, 70, 229, 0.25);
-    }
-    html.theme-pink {
-      --accent-50: #fdf2f8;
-      --accent-100: #fce7f3;
-      --accent-200: #fbcfe8;
-      --accent-400: #f472b6;
-      --accent-500: #ec4899;
-      --accent-600: #db2777;
-      --accent-700: #be185d;
-      --accent-shadow: rgba(219, 39, 119, 0.25);
+      --accent-50: #f5f3ff;
+      --accent-100: #ede9fe;
+      --accent-200: #ddd6fe;
+      --accent-400: #a78bfa;
+      --accent-500: #8b5cf6;
+      --accent-600: #7c3aed;
+      --accent-700: #6d28d9;
+      --accent-shadow: rgba(124, 58, 237, 0.28);
     }
     .bg-accent-50 { background-color: var(--accent-50); }
     .bg-accent-100 { background-color: var(--accent-100); }
@@ -85,8 +75,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="setPalette('blue')" title="Classic Blue Theme" class="w-6 h-6 rounded-full bg-indigo-600 ring-2 ring-offset-2 ring-transparent dark:ring-offset-slate-900 transition" id="authPaletteBlue"></button>
-          <button onclick="setPalette('pink')" title="Pink / Magenta Theme" class="w-6 h-6 rounded-full bg-pink-600 ring-2 ring-offset-2 ring-transparent dark:ring-offset-slate-900 transition" id="authPalettePink"></button>
+          <span title="Purple Theme Active" class="w-5 h-5 rounded-full bg-violet-600 ring-2 ring-offset-2 ring-violet-600 dark:ring-offset-slate-900"></span>
           <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="ml-1 p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
             🌓
           </button>
@@ -138,7 +127,7 @@
             <p class="text-xs font-semibold">Start with Starter Habits</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Uncheck for a 100% blank slate</p>
           </div>
-          <input id="signUpStarterToggle" type="checkbox" checked class="w-4 h-4 accent-indigo-600 rounded" />
+          <input id="signUpStarterToggle" type="checkbox" checked class="w-4 h-4 accent-violet-600 rounded" />
         </div>
         <button type="submit" id="btnSignUp" class="w-full py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white font-semibold text-sm shadow-accent transition">
           Create Private Account
@@ -192,8 +181,8 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-base font-extrabold tracking-tight">Yearly Habit Tracker</h1>
-              <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced
+              <span id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
+                <span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Synced
               </span>
             </div>
             <p id="headerUserGreeting" class="text-[11px] text-slate-500 dark:text-slate-400">Welcome back</p>
@@ -221,9 +210,9 @@
 
         <!-- Theme & Lock Controls -->
         <div class="flex items-center gap-2">
-          <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-xl" title="Switch Theme Color">
-            <button id="topPaletteBlue" onclick="setPalette('blue')" class="w-4 h-4 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-transparent dark:ring-offset-slate-800 transition" title="Classic Blue"></button>
-            <button id="topPalettePink" onclick="setPalette('pink')" class="w-4 h-4 rounded-full bg-pink-600 ring-2 ring-offset-1 ring-transparent dark:ring-offset-slate-800 transition" title="Pink / Magenta"></button>
+          <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl" title="Purple Theme">
+            <span class="w-3.5 h-3.5 rounded-full bg-violet-600"></span>
+            <span class="text-[11px] font-bold text-violet-700 dark:text-violet-300">Purple</span>
           </div>
           <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs transition" title="Toggle Light/Dark Mode">
             🌓
@@ -288,7 +277,7 @@
                 <span id="statWeekLabel" class="text-xs font-semibold text-slate-400">This Week</span>
               </div>
               <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden">
-                <div id="statWeeklyBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                <div id="statWeeklyBar" class="h-full bg-violet-500 rounded-full transition-all duration-300" style="width: 0%"></div>
               </div>
             </div>
             <p class="text-[11px] text-slate-400">Weekly rituals completed this week</p>
@@ -296,27 +285,27 @@
         </div>
 
         <!-- Optional Dashboard Quick Period Card (Shown when Period Tracker is Enabled in My Habits) -->
-        <div id="dashboardPeriodQuickCard" class="hidden bg-gradient-to-r from-pink-50 via-rose-50 to-fuchsia-50 dark:from-pink-950/30 dark:via-rose-950/20 dark:to-fuchsia-950/30 border border-pink-200 dark:border-pink-900/60 rounded-2xl p-4 sm:p-5">
+        <div id="dashboardPeriodQuickCard" class="hidden bg-gradient-to-r from-violet-50 via-purple-50 to-fuchsia-50 dark:from-violet-950/35 dark:via-purple-950/25 dark:to-fuchsia-950/30 border border-violet-200 dark:border-violet-900/60 rounded-2xl p-4 sm:p-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
                 🌸
               </div>
               <div>
                 <div class="flex items-center gap-2">
                   <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Period & Cycle Quick Log</h3>
-                  <span id="dashCycleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 dark:bg-pink-900/60 text-pink-700 dark:text-pink-300">Cycle Ready</span>
+                  <span id="dashCycleBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 dark:bg-violet-900/60 text-violet-700 dark:text-violet-300">Cycle Ready</span>
                 </div>
                 <p id="dashPeriodSubtext" class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Tap today's flow intensity below or open full cycle calendar.</p>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button onclick="logPeriodFlowToday('none')" id="flowBtn_none" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 transition">None</button>
-              <button onclick="logPeriodFlowToday('spotting')" id="flowBtn_spotting" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-pink-200 dark:border-pink-800 bg-white dark:bg-slate-900 transition">Spot</button>
-              <button onclick="logPeriodFlowToday('light')" id="flowBtn_light" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-pink-200 dark:border-pink-800 bg-white dark:bg-slate-900 transition">Light</button>
-              <button onclick="logPeriodFlowToday('medium')" id="flowBtn_medium" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-pink-200 dark:border-pink-800 bg-white dark:bg-slate-900 transition">Med</button>
-              <button onclick="logPeriodFlowToday('heavy')" id="flowBtn_heavy" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-pink-200 dark:border-pink-800 bg-white dark:bg-slate-900 transition">Heavy</button>
-              <button onclick="switchView('period')" class="ml-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-pink-700 dark:text-pink-300 hover:underline">Full View →</button>
+              <button onclick="logPeriodFlowToday('spotting')" id="flowBtn_spotting" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-violet-200 dark:border-violet-800 bg-white dark:bg-slate-900 transition">Spot</button>
+              <button onclick="logPeriodFlowToday('light')" id="flowBtn_light" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-violet-200 dark:border-violet-800 bg-white dark:bg-slate-900 transition">Light</button>
+              <button onclick="logPeriodFlowToday('medium')" id="flowBtn_medium" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-violet-200 dark:border-violet-800 bg-white dark:bg-slate-900 transition">Med</button>
+              <button onclick="logPeriodFlowToday('heavy')" id="flowBtn_heavy" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-violet-200 dark:border-violet-800 bg-white dark:bg-slate-900 transition">Heavy</button>
+              <button onclick="switchView('period')" class="ml-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-violet-700 dark:text-violet-300 hover:underline">Full View →</button>
             </div>
           </div>
         </div>
@@ -436,33 +425,33 @@
 
       <!-- ==================== VIEW 3: DEDICATED PERIOD TRACKER ==================== -->
       <section id="viewPeriod" class="hidden space-y-6">
-        <div class="bg-white dark:bg-slate-900 border border-pink-200 dark:border-pink-900/50 rounded-2xl p-5 sm:p-6">
+        <div class="bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-900/50 rounded-2xl p-5 sm:p-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-pink-600 text-white flex items-center justify-center text-xl shadow-sm">🌸</div>
+              <div class="w-11 h-11 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-xl shadow-sm">🌸</div>
               <div>
                 <h2 class="text-lg font-extrabold">Period & Cycle Tracker</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Log flow levels for any date and track cycle predictions privately.</p>
               </div>
             </div>
-            <div class="flex items-center gap-2 bg-pink-50 dark:bg-pink-950/40 px-3.5 py-2 rounded-xl border border-pink-200 dark:border-pink-800">
-              <label class="text-xs font-semibold text-pink-900 dark:text-pink-200">Avg Cycle Length:</label>
-              <input id="periodCycleLengthInput" type="number" min="20" max="45" value="28" onchange="updateCycleLength(this.value)" class="w-14 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-pink-300 dark:border-pink-700 text-xs font-bold text-center" />
-              <span class="text-xs text-pink-700 dark:text-pink-300">days</span>
+            <div class="flex items-center gap-2 bg-violet-50 dark:bg-violet-950/40 px-3.5 py-2 rounded-xl border border-violet-200 dark:border-violet-800">
+              <label class="text-xs font-semibold text-violet-900 dark:text-violet-200">Avg Cycle Length:</label>
+              <input id="periodCycleLengthInput" type="number" min="20" max="45" value="28" onchange="updateCycleLength(this.value)" class="w-14 px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-violet-300 dark:border-violet-700 text-xs font-bold text-center" />
+              <span class="text-xs text-violet-700 dark:text-violet-300">days</span>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div class="p-4 rounded-2xl bg-pink-50/70 dark:bg-pink-950/30 border border-pink-100 dark:border-pink-900/50">
-              <span class="text-xs font-semibold text-pink-700 dark:text-pink-300">Last Period Start</span>
+            <div class="p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-100 dark:border-violet-900/50">
+              <span class="text-xs font-semibold text-violet-700 dark:text-violet-300">Last Period Start</span>
               <p id="periodLastStartText" class="text-lg font-extrabold mt-1">Not logged yet</p>
             </div>
-            <div class="p-4 rounded-2xl bg-fuchsia-50/70 dark:bg-fuchsia-950/30 border border-fuchsia-100 dark:border-fuchsia-900/50">
-              <span class="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-300">Current Cycle Day</span>
+            <div class="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/50">
+              <span class="text-xs font-semibold text-purple-700 dark:text-purple-300">Current Cycle Day</span>
               <p id="periodCycleDayText" class="text-lg font-extrabold mt-1">—</p>
             </div>
-            <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-100 dark:border-rose-900/50">
-              <span class="text-xs font-semibold text-rose-700 dark:text-rose-300">Estimated Next Period</span>
+            <div class="p-4 rounded-2xl bg-fuchsia-50/70 dark:bg-fuchsia-950/30 border border-fuchsia-100 dark:border-fuchsia-900/50">
+              <span class="text-xs font-semibold text-fuchsia-700 dark:text-fuchsia-300">Estimated Next Period</span>
               <p id="periodNextEstText" class="text-lg font-extrabold mt-1">—</p>
             </div>
           </div>
@@ -474,10 +463,10 @@
               <button onclick="shiftPeriodMonth(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Next →</button>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-pink-200"></span> Spotting</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-pink-400"></span> Light</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-pink-600"></span> Medium</span>
-              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-800"></span> Heavy</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-violet-200"></span> Spotting</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-violet-400"></span> Light</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-violet-600"></span> Medium</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-purple-900"></span> Heavy</span>
             </div>
           </div>
 
@@ -503,7 +492,7 @@
             </div>
           </div>
 
-          <div class="mt-5 p-4 rounded-2xl bg-pink-50/70 dark:bg-pink-950/25 border border-pink-200 dark:border-pink-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="mt-5 p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/25 border border-violet-200 dark:border-violet-900/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3">
               <span class="text-2xl">🌸</span>
               <div>
@@ -512,7 +501,7 @@
               </div>
             </div>
             <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-              <input id="myHabitsPeriodToggle" type="checkbox" onchange="togglePeriodModule(this.checked)" class="w-5 h-5 accent-pink-600 rounded" />
+              <input id="myHabitsPeriodToggle" type="checkbox" onchange="togglePeriodModule(this.checked)" class="w-5 h-5 accent-violet-600 rounded" />
               <span id="myHabitsPeriodStatus" class="text-xs font-bold text-slate-700 dark:text-slate-200">Off</span>
             </label>
           </div>
@@ -665,14 +654,14 @@
     }
 
     const HABIT_COLORS = [
-      { id: 'indigo',  name: 'Indigo',  hex: '#4f46e5', shades: ['#e0e7ff', '#a5b4fc', '#6366f1', '#4338ca'] },
-      { id: 'pink',    name: 'Pink',    hex: '#db2777', shades: ['#fce7f3', '#f9a8d4', '#ec4899', '#be185d'] },
+      { id: 'violet',  name: 'Violet',  hex: '#7c3aed', shades: ['#ede9fe', '#c4b5fd', '#8b5cf6', '#6d28d9'] },
+      { id: 'purple',  name: 'Purple',  hex: '#9333ea', shades: ['#f3e8ff', '#d8b4fe', '#a855f7', '#7e22ce'] },
       { id: 'emerald', name: 'Emerald', hex: '#059669', shades: ['#d1fae5', '#6ee7b7', '#10b981', '#047857'] },
       { id: 'amber',   name: 'Amber',   hex: '#d97706', shades: ['#fef3c7', '#fcd34d', '#f59e0b', '#b45309'] },
-      { id: 'sky',     name: 'Sky',     hex: '#0284c7', shades: ['#e0f2fe', '#7dd3fc', '#0ea5e9', '#0369a1'] },
-      { id: 'violet',  name: 'Violet',  hex: '#7c3aed', shades: ['#ede9fe', '#c4b5fd', '#8b5cf6', '#6d28d9'] },
+      { id: 'teal',    name: 'Teal',    hex: '#0d9488', shades: ['#ccfbf1', '#5eead4', '#14b8a6', '#0f766e'] },
+      { id: 'fuchsia', name: 'Fuchsia', hex: '#c026d3', shades: ['#fae8ff', '#f0abfc', '#d946ef', '#a21caf'] },
       { id: 'rose',    name: 'Rose',    hex: '#e11d48', shades: ['#ffe4e6', '#fda4af', '#f43f5e', '#be123c'] },
-      { id: 'teal',    name: 'Teal',    hex: '#0d9488', shades: ['#ccfbf1', '#5eead4', '#14b8a6', '#0f766e'] }
+      { id: 'cyan',    name: 'Cyan',    hex: '#0891b2', shades: ['#cffafe', '#67e8f9', '#06b6d4', '#0e7490'] }
     ];
 
     function getHabitColorObj(colorId) {
@@ -707,7 +696,7 @@
     let periodViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let modalSelectedFreq = 'daily';
     let modalSelectedMode = 'levels';
-    let modalSelectedColor = 'indigo';
+    let modalSelectedColor = 'violet';
 
     let appState = {
       habits: [],
@@ -718,35 +707,12 @@
       periodLogs: {}
     };
 
-    function setPalette(palette) {
-      const isPink = palette === 'pink';
-      document.documentElement.classList.toggle('theme-pink', isPink);
-      localStorage.setItem('yht_palette', palette);
-
-      const rings = [
-        ['authPaletteBlue', !isPink],
-        ['authPalettePink', isPink],
-        ['topPaletteBlue', !isPink],
-        ['topPalettePink', isPink]
-      ];
-      rings.forEach(([id, active]) => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.classList.toggle('ring-slate-900', active);
-          el.classList.toggle('dark:ring-white', active);
-          el.classList.toggle('ring-transparent', !active);
-        }
-      });
-    }
-
     function toggleDarkMode() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('yht_dark', isDark ? '1' : '0');
     }
 
     (function initSavedTheme() {
-      const savedPalette = localStorage.getItem('yht_palette') || 'blue';
-      setPalette(savedPalette);
       if (localStorage.getItem('yht_dark') === '1') {
         document.documentElement.classList.add('dark');
       }
@@ -768,7 +734,7 @@
           emoji: '📚',
           frequency: 'daily',
           trackingMode: 'levels',
-          color: 'indigo',
+          color: 'violet',
           intensityLabels: ['10 pages', '20 pages', '35 pages', '50+ pages']
         },
         {
@@ -777,7 +743,7 @@
           emoji: '💪',
           frequency: 'daily',
           trackingMode: 'done',
-          color: 'pink',
+          color: 'purple',
           intensityLabels: ['Done', 'Done', 'Done', 'Done']
         },
         {
@@ -786,7 +752,7 @@
           emoji: '💧',
           frequency: 'daily',
           trackingMode: 'levels',
-          color: 'sky',
+          color: 'cyan',
           intensityLabels: ['1.5 L', '2.0 L', '2.5 L', '3.0 L+']
         },
         {
@@ -871,7 +837,7 @@
       if (status === 'saving') {
         pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Saving...';
       } else if (status === 'demo') {
-        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Demo Mode';
+        pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Demo Mode';
       } else {
         pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Synced';
       }
@@ -1252,7 +1218,6 @@
       showToast(isChecked ? 'Period Tracker enabled!' : 'Period Tracker turned off.');
     }
 
-    // Set an explicit value (0 = clear, 1..4 = level / done) for a habit on dateKey
     function setHabitLevel(habitId, targetLevel, dateKey = getTodayKey()) {
       const habit = appState.habits.find(h => h.id === habitId);
       if (!habit) return;
@@ -1283,7 +1248,6 @@
       renderAll();
     }
 
-    // Cycle intensity (used by 7-day matrix and pixel cells)
     function cycleHabitIntensity(habitId, dateKey = getTodayKey()) {
       const habit = appState.habits.find(h => h.id === habitId);
       if (!habit) return;
@@ -1316,7 +1280,6 @@
       renderAll();
     }
 
-    // Helper: renders a single habit list row with [Done] OR [L1][L2][L3][L4] buttons right after the name
     function buildHabitListRow(h, currentLvl, metaText = '') {
       const colorObj = getHabitColorObj(h.color);
       const isDoneMode = h.trackingMode === 'done';
@@ -1403,7 +1366,6 @@
       document.getElementById('statWeeklyCount').textContent = `${weeklyDoneCount}/${weeklyHabits.length}`;
       document.getElementById('statWeeklyBar').style.width = `${weeklyPct}%`;
 
-      // Daily List
       const dailyListEl = document.getElementById('dailyHabitsList');
       if (dailyHabits.length === 0) {
         dailyListEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No daily habits yet. Click <strong>+ Add Habit</strong> to create one.</div>`;
@@ -1414,7 +1376,6 @@
         }).join('');
       }
 
-      // Weekly List
       const weeklyListEl = document.getElementById('weeklyHabitsList');
       if (weeklyHabits.length === 0) {
         weeklyListEl.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">No weekly rituals added.</div>`;
@@ -1426,7 +1387,6 @@
         }).join('');
       }
 
-      // Occasional List
       const occListEl = document.getElementById('occasionalHabitsList');
       if (occasionalHabits.length === 0) {
         occListEl.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">No occasional tasks yet.</div>`;
@@ -1819,7 +1779,7 @@
         const btn = document.getElementById(`flowBtn_${f}`);
         if (!btn) return;
         const active = todayFlow === f;
-        btn.classList.toggle('bg-pink-600', active);
+        btn.classList.toggle('bg-violet-600', active);
         btn.classList.toggle('text-white', active);
         btn.classList.toggle('bg-white', !active);
         btn.classList.toggle('dark:bg-slate-900', !active);
@@ -1861,16 +1821,16 @@
       }
 
       const flowStyles = {
-        spotting: 'bg-pink-200 text-pink-950 border-pink-300',
-        light: 'bg-pink-400 text-white border-pink-500',
-        medium: 'bg-pink-600 text-white border-pink-700',
-        heavy: 'bg-rose-800 text-white border-rose-900'
+        spotting: 'bg-violet-200 text-violet-950 border-violet-300',
+        light: 'bg-violet-400 text-white border-violet-500',
+        medium: 'bg-violet-600 text-white border-violet-700',
+        heavy: 'bg-purple-900 text-white border-purple-950'
       };
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dateKey = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const flow = appState.periodLogs?.[dateKey];
-        const cls = flow ? flowStyles[flow] : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-pink-400';
+        const cls = flow ? flowStyles[flow] : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-violet-400';
         html += `
           <button onclick="cyclePeriodDate('${dateKey}')" class="p-2.5 rounded-xl border text-xs font-bold flex flex-col items-center justify-center gap-0.5 transition ${cls}">
             <span>${d}</span>
@@ -2013,7 +1973,7 @@
         document.getElementById('habitNameInput').value = h.name;
         setHabitFrequency(h.frequency || 'daily');
         setTrackingMode(h.trackingMode || 'levels');
-        modalSelectedColor = h.color || 'indigo';
+        modalSelectedColor = h.color || 'violet';
         const labels = h.intensityLabels || ['Level 1', 'Level 2', 'Level 3', 'Level 4'];
         [1, 2, 3, 4].forEach(i => {
           document.getElementById(`intensityLabel${i}`).value = labels[i - 1] || '';
@@ -2024,7 +1984,7 @@
         document.getElementById('habitNameInput').value = '';
         setHabitFrequency('daily');
         setTrackingMode('levels');
-        modalSelectedColor = 'indigo';
+        modalSelectedColor = 'violet';
         [1, 2, 3, 4].forEach(i => {
           document.getElementById(`intensityLabel${i}`).value = '';
         });
