@@ -485,7 +485,7 @@
     }
 
     let currentUser = null, realtimeChannel = null, syncPollTimer = null, isSaving = false;
-    let activeView = 'dashboard', selectedPixelHabitId = null, selectedPieHabitId = null, selectedPixelYear = new Date().getFullYear();
+    let activeView = 'dashboard', selectedPixelHabitId = 'all', selectedPieHabitId = 'all', selectedPixelYear = new Date().getFullYear();
     let periodViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let modalSelectedFreq = 'daily', modalSelectedMode = 'levels', modalSelectedColor = 'violet';
     let appState = { habits: [], dailyLogs: {}, weeklyLogs: {}, periodEnabled: false, cycleLength: 28, periodLogs: {}, updatedAt: 0 };
@@ -931,26 +931,37 @@
       const sel = document.getElementById('pixelHabitSelect'), ySel = document.getElementById('pixelYearSelect'), pills = document.getElementById('pixelQuickPills');
       const curY = new Date().getFullYear();
       ySel.innerHTML = [curY-1,curY,curY+1].map(y => `<option value="${y}" ${y===selectedPixelYear?'selected':''}>${y}</option>`).join('');
-      if (!appState.habits.length) { document.getElementById('pixelGridContainer').innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No habits yet.</p>`; return; }
-      if (!appState.habits.some(h => h.id === selectedPixelHabitId)) selectedPixelHabitId = appState.habits[0].id;
-      sel.innerHTML = appState.habits.map(h => `<option value="${h.id}" ${h.id===selectedPixelHabitId?'selected':''}>${h.emoji||'✨'} ${escapeHtml(h.name)}</option>`).join('');
-      pills.innerHTML = appState.habits.map(h => `<button onclick="selectPixelHabit('${h.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap ${h.id===selectedPixelHabitId?'bg-accent-600 text-white border-accent-600':'bg-slate-50 dark:bg-slate-800'}">${h.emoji||'✨'} ${escapeHtml(h.name)}</button>`).join('');
-      const habit = appState.habits.find(h => h.id === selectedPixelHabitId), colorObj = getHabitColorObj(habit.color), isDone = habit.trackingMode === 'done';
-      document.getElementById('pixelActiveIcon').textContent = habit.emoji||'✨';
-      document.getElementById('pixelActiveTitle').textContent = habit.name;
-      document.getElementById('pixelActiveSubtitle').textContent = `${selectedPixelYear} · ${isDone?'Done':'Intensity'}`;
-      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], logs = appState.dailyLogs?.[habit.id] || {};
-      let activeDays = 0;
+      const habits = appState.habits || [];
+      if (!habits.length) { document.getElementById('pixelGridContainer').innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No habits yet.</p>`; return; }
+      if (selectedPixelHabitId !== 'all' && !habits.some(h => h.id === selectedPixelHabitId)) selectedPixelHabitId = 'all';
+      sel.innerHTML = `<option value="all" ${selectedPixelHabitId==='all'?'selected':''}>Overall progress</option>` + habits.map(h => `<option value="${h.id}" ${h.id===selectedPixelHabitId?'selected':''}>${h.emoji||'✨'} ${escapeHtml(h.name)}</option>`).join('');
+      pills.innerHTML = `<button onclick="selectPixelHabit('all')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap ${selectedPixelHabitId==='all'?'bg-accent-600 text-white border-accent-600':'bg-slate-50 dark:bg-slate-800'}">Overall</button>` + habits.map(h => `<button onclick="selectPixelHabit('${h.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border whitespace-nowrap ${h.id===selectedPixelHabitId?'bg-accent-600 text-white border-accent-600':'bg-slate-50 dark:bg-slate-800'}">${h.emoji||'✨'} ${escapeHtml(h.name)}</button>`).join('');
+      const overall = selectedPixelHabitId === 'all';
+      const habit = overall ? null : habits.find(h => h.id === selectedPixelHabitId);
+      const colorObj = overall ? null : getHabitColorObj(habit.color), isDone = overall || habit.trackingMode === 'done';
+      document.getElementById('pixelActiveIcon').textContent = overall ? '📊' : (habit.emoji||'✨');
+      document.getElementById('pixelActiveTitle').textContent = overall ? 'Overall progress' : habit.name;
+      document.getElementById('pixelActiveSubtitle').textContent = `${selectedPixelYear} · ${overall ? 'All tasks' : (isDone?'Done':'Intensity')}`;
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const logs = overall ? null : (appState.dailyLogs?.[habit.id] || {});
+      const activeDateKeys = new Set();
       const cellFor = (mIdx, d) => {
         const key = `${selectedPixelYear}-${String(mIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const lvl = Number(logs[key] || 0);
-        if (lvl > 0) activeDays++;
-        const bg = lvl > 0 ? `background:${isDone ? colorObj.hex : colorObj.shades[lvl-1]}` : '';
+        let lvl = 0, bg = '';
+        if (overall) {
+          const completed = habits.filter(h => Number(appState.dailyLogs?.[h.id]?.[key] || 0) > 0).length;
+          lvl = habits.length ? Math.round(completed / habits.length * 4) : 0;
+          if (completed > 0) activeDateKeys.add(key);
+          const shades = ['','#fbcfe8','#f9a8d4','#ec4899','#be185d'];
+          bg = lvl > 0 ? `background:${shades[lvl]}` : '';
+        } else {
+          lvl = Number(logs[key] || 0);
+          if (lvl > 0) activeDateKeys.add(key);
+          bg = lvl > 0 ? `background:${isDone ? colorObj.hex : colorObj.shades[lvl-1]}` : '';
+        }
         const base = 'pixel-cell rounded-sm border border-slate-200 dark:border-slate-700';
         return { key, lvl, bg, base };
       };
-
-      // Desktop: all 31 dates fit in a fluid grid without horizontal scrolling.
       let desktop = '<div class="hidden sm:block w-full">';
       desktop += '<div class="pixel-desktop-grid mb-2"><span></span>';
       for (let d=1; d<=31; d++) desktop += `<span class="text-center text-[9px] font-bold text-slate-500">${d}</span>`;
@@ -960,34 +971,27 @@
         desktop += `<div class="pixel-desktop-grid mb-1"><span class="text-[10px] font-bold text-slate-500 flex items-center">${mName}</span>`;
         for (let d=1; d<=31; d++) {
           if (d > dim) desktop += '<span></span>';
-          else {
-            const c = cellFor(mIdx,d);
-            desktop += `<button type="button" aria-label="${mName} ${d}" title="${mName} ${d}" onclick="cycleHabitIntensity('${habit.id}','${c.key}')" class="${c.base} w-full aspect-square min-w-0" style="${c.bg}"></button>`;
-          }
+          else { const c = cellFor(mIdx,d); desktop += `<button type="button" aria-label="${mName} ${d}" title="${mName} ${d}" onclick="${overall ? '' : `cycleHabitIntensity('${habit.id}','${c.key}')`}" class="${c.base} w-full aspect-square min-w-0" style="${c.bg}"></button>`; }
         }
         desktop += '</div>';
       });
       desktop += '</div>';
-
-      // Mobile: months stack vertically; each month has a compact 7-column date grid.
       let mobile = '<div class="sm:hidden space-y-3">';
       months.forEach((mName, mIdx) => {
         const dim = new Date(selectedPixelYear, mIdx+1, 0).getDate();
         mobile += `<section class="rounded-xl border border-slate-200 dark:border-slate-700 p-2"><h4 class="text-xs font-extrabold text-slate-600 dark:text-slate-300 mb-2">${mName}</h4><div class="pixel-mobile-grid">`;
-        for (let d=1; d<=dim; d++) {
-          const c = cellFor(mIdx,d);
-          mobile += `<button type="button" aria-label="${mName} ${d}" title="${mName} ${d}" onclick="cycleHabitIntensity('${habit.id}','${c.key}')" class="flex flex-col items-center gap-1 min-w-0"><span class="text-[9px] leading-none text-slate-500">${d}</span><span class="${c.base} block w-full aspect-square" style="${c.bg}"></span></button>`;
-        }
+        for (let d=1; d<=dim; d++) { const c = cellFor(mIdx,d); mobile += `<div class="flex flex-col items-center gap-1 min-w-0"><span class="text-[9px] leading-none text-slate-500">${d}</span><span class="${c.base} block w-full aspect-square" style="${c.bg}"></span></div>`; }
         mobile += '</div></section>';
       });
       mobile += '</div>';
-
       document.getElementById('pixelGridContainer').innerHTML = desktop + mobile;
       document.getElementById('pixelActiveStats').innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">${activeDays} days</span>`;
-      document.getElementById('pixelIntensityLegend').innerHTML = isDone ? `<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.hex}"></span>Done</span>` : (habit.intensityLabels||['L1','L2','L3','L4']).map((l,i)=>`<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.shades[i]}"></span>${escapeHtml(l)}</span>`).join('');
+      document.getElementById('pixelIntensityLegend').innerHTML = overall
+        ? ['No tasks','Some tasks','Half tasks','Most tasks','All tasks'].map((l,i)=>`<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${['#fff','#fbcfe8','#f9a8d4','#ec4899','#be185d'][i]};border:1px solid #cbd5e1"></span>${l}</span>`).join('')
+        : (isDone ? `<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.hex}"></span>Done</span>` : (habit.intensityLabels||['L1','L2','L3','L4']).map((l,i)=>`<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.shades[i]}"></span>${escapeHtml(l)}</span>`).join(''));
       renderCompletionPieChart();
     }
-    function selectPixelHabit(id) { selectedPixelHabitId = id; renderYearInPixels(); }
+    function selectPixelHabit(id) { selectedPixelHabitId = id; selectedPieHabitId = id; renderYearInPixels(); }
     function changePixelYear(y) { selectedPixelYear = Number(y); renderYearInPixels(); }
 
     function renderCompletionPieChart() {
@@ -997,69 +1001,25 @@
       const centerLabel = document.getElementById('pieCenterLabel');
       const habits = appState.habits || [];
       document.getElementById('pieYearLabel').textContent = selectedPixelYear;
-
-      if (!habits.length) {
-        svg.innerHTML = '';
-        center.textContent = '0%';
-        centerLabel.textContent = 'Completion';
-        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Add a habit to see its progress.</p>';
-        return;
-      }
-
-      if (!habits.some(h => h.id === selectedPieHabitId)) {
-        selectedPieHabitId = habits.some(h => h.id === selectedPixelHabitId)
-          ? selectedPixelHabitId : habits[0].id;
-      }
-
-      const now = new Date();
-      const isCurrentYear = selectedPixelYear === now.getFullYear();
-      const elapsedDays = isCurrentYear
-        ? Math.max(1, Math.floor((now - new Date(selectedPixelYear, 0, 1)) / 86400000) + 1)
-        : (new Date(selectedPixelYear, 1, 29).getMonth() === 1 ? 366 : 365);
-
-      // Count completed days for daily/occasional habits and completed weeks for weekly habits.
+      if (!habits.length) { svg.innerHTML=''; center.textContent='0%'; centerLabel.textContent='Completion'; list.innerHTML='<p class="text-xs text-slate-400 text-center py-4">Add a habit to see its progress.</p>'; return; }
+      const now = new Date(), isCurrentYear = selectedPixelYear === now.getFullYear();
+      const elapsedDays = isCurrentYear ? Math.max(1,Math.floor((now-new Date(selectedPixelYear,0,1))/86400000)+1) : (new Date(selectedPixelYear,1,29).getMonth()===1?366:365);
       const metrics = habits.map(h => {
         const weekly = h.frequency === 'weekly';
-        const logs = weekly ? (appState.weeklyLogs?.[h.id] || {}) : (appState.dailyLogs?.[h.id] || {});
-        const count = Object.entries(logs).filter(([key, value]) =>
-          key.startsWith(String(selectedPixelYear)) && Number(value) > 0
-        ).length;
+        const logs = weekly ? (appState.weeklyLogs?.[h.id]||{}) : (appState.dailyLogs?.[h.id]||{});
+        const count = Object.entries(logs).filter(([key,value])=>key.startsWith(String(selectedPixelYear)) && Number(value)>0).length;
         let denominator = elapsedDays;
-        if (weekly) {
-          const weekKeys = new Set();
-          const end = isCurrentYear ? now : new Date(selectedPixelYear, 11, 31);
-          for (let d = new Date(selectedPixelYear, 0, 1); d <= end; d.setDate(d.getDate() + 1)) {
-            weekKeys.add(getWeekKey(d));
-          }
-          denominator = Math.max(1, weekKeys.size);
-        }
-        const rate = Math.min(100, Math.round((count / Math.max(1, denominator)) * 100));
-        return { habit: h, color: getHabitColorObj(h.color).hex, rate, count, denominator, weekly };
+        if (weekly) { const weeks=new Set(); const end=isCurrentYear?now:new Date(selectedPixelYear,11,31); for(let d=new Date(selectedPixelYear,0,1);d<=end;d.setDate(d.getDate()+1)) weeks.add(getWeekKey(d)); denominator=Math.max(1,weeks.size); }
+        return {habit:h,color:getHabitColorObj(h.color).hex,rate:Math.min(100,Math.round(count/Math.max(1,denominator)*100)),count,denominator,weekly};
       });
-
-      const selected = metrics.find(m => m.habit.id === selectedPieHabitId) || metrics[0];
-      const radius = 80;
-      const circumference = 2 * Math.PI * radius;
-      const progressLength = circumference * selected.rate / 100;
-      center.textContent = `${selected.rate}%`;
-      centerLabel.textContent = selected.weekly ? 'Weeks completed' : 'Days completed';
-      svg.innerHTML = `
-        <circle cx="110" cy="110" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="28" />
-        <circle cx="110" cy="110" r="${radius}" fill="none" stroke="${selected.color}" stroke-width="28"
-          stroke-linecap="round" stroke-dasharray="${progressLength} ${circumference}" />`;
-
-      list.innerHTML = metrics.map(m => `
-        <button type="button" onclick="selectPieHabit('${m.habit.id}')"
-          aria-pressed="${m.habit.id === selectedPieHabitId}"
-          class="w-full flex items-center justify-between gap-2 text-xs p-2 rounded-xl border transition ${m.habit.id === selectedPieHabitId ? 'border-accent-500 bg-accent-50 dark:bg-slate-700' : 'border-transparent bg-slate-50 dark:bg-slate-800 hover:border-slate-300'}">
-          <span class="font-bold truncate text-left">${m.habit.emoji || '✨'} ${escapeHtml(m.habit.name)}</span>
-          <span class="font-extrabold shrink-0" style="color:${m.color}">${m.rate}%</span>
-        </button>`).join('');
-    }
-
-    function selectPieHabit(id) {
-      selectedPieHabitId = id;
-      renderCompletionPieChart();
+      const overall = selectedPixelHabitId === 'all';
+      const selected = overall ? null : metrics.find(m=>m.habit.id===selectedPixelHabitId);
+      const rate = overall ? Math.round(metrics.reduce((sum,m)=>sum+m.rate,0)/metrics.length) : (selected?.rate||0);
+      const color = overall ? '#ec4899' : selected.color;
+      const radius=80, circumference=2*Math.PI*radius, progressLength=circumference*rate/100;
+      center.textContent=`${rate}%`; centerLabel.textContent=overall?'Overall completion':(selected.weekly?'Weeks completed':'Days completed');
+      svg.innerHTML=`<circle cx="110" cy="110" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="28"/><circle cx="110" cy="110" r="${radius}" fill="none" stroke="${color}" stroke-width="28" stroke-linecap="round" stroke-dasharray="${progressLength} ${circumference}"/>`;
+      list.innerHTML = overall ? metrics.map(m=>`<div class="w-full flex items-center justify-between gap-2 text-xs p-2 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="font-bold truncate">${m.habit.emoji||'✨'} ${escapeHtml(m.habit.name)}</span><span class="font-extrabold shrink-0" style="color:${m.color}">${m.rate}%</span></div>`).join('') : `<div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="font-bold">${selected.habit.emoji||'✨'} ${escapeHtml(selected.habit.name)}</span><span class="font-extrabold" style="color:${selected.color}">${selected.rate}%</span></div>`;
     }
 
     function logPeriodFlowToday(flow) { const t = getTodayKey(); if (flow==='none') delete appState.periodLogs[t]; else appState.periodLogs[t]=flow; saveState(); renderAll(); }
