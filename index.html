@@ -295,7 +295,7 @@
               <svg id="completionPieSvg" viewBox="0 0 220 220" class="w-48 h-48 transform -rotate-90 overflow-visible"></svg>
               <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                 <span id="pieCenterAvg" class="text-2xl font-extrabold">0%</span>
-                <span class="text-[10px] uppercase text-slate-400">Avg Rate</span>
+                <span id="pieCenterLabel" class="text-[10px] uppercase text-slate-400">Completion</span>
               </div>
             </div>
             <div id="pieLegendList" class="mt-4 space-y-2 max-h-64 overflow-y-auto"></div>
@@ -485,7 +485,7 @@
     }
 
     let currentUser = null, realtimeChannel = null, syncPollTimer = null, isSaving = false;
-    let activeView = 'dashboard', selectedPixelHabitId = null, selectedPixelYear = new Date().getFullYear();
+    let activeView = 'dashboard', selectedPixelHabitId = null, selectedPieHabitId = null, selectedPixelYear = new Date().getFullYear();
     let periodViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     let modalSelectedFreq = 'daily', modalSelectedMode = 'levels', modalSelectedColor = 'violet';
     let appState = { habits: [], dailyLogs: {}, weeklyLogs: {}, periodEnabled: false, cycleLength: 28, periodLogs: {}, updatedAt: 0 };
@@ -991,24 +991,75 @@
     function changePixelYear(y) { selectedPixelYear = Number(y); renderYearInPixels(); }
 
     function renderCompletionPieChart() {
-      const svg = document.getElementById('completionPieSvg'), list = document.getElementById('pieLegendList');
-      const scheduled = appState.habits.filter(h => h.frequency !== 'occasional');
-      if (!scheduled.length) { svg.innerHTML = ''; document.getElementById('pieCenterAvg').textContent = '0%'; list.innerHTML = ''; return; }
-      const now = new Date(), elapsed = selectedPixelYear === now.getFullYear() ? Math.max(1, Math.floor((now - new Date(selectedPixelYear,0,1))/86400000)+1) : 365;
-      const metrics = scheduled.map(h => {
-        const logs = appState.dailyLogs?.[h.id] || {};
-        const count = Object.keys(logs).filter(k => k.startsWith(String(selectedPixelYear)) && logs[k] > 0).length;
-        return { habit: h, color: getHabitColorObj(h.color).hex, rate: Math.min(100, Math.round((count/elapsed)*100)) };
+      const svg = document.getElementById('completionPieSvg');
+      const list = document.getElementById('pieLegendList');
+      const center = document.getElementById('pieCenterAvg');
+      const centerLabel = document.getElementById('pieCenterLabel');
+      const habits = appState.habits || [];
+      document.getElementById('pieYearLabel').textContent = selectedPixelYear;
+
+      if (!habits.length) {
+        svg.innerHTML = '';
+        center.textContent = '0%';
+        centerLabel.textContent = 'Completion';
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">Add a habit to see its progress.</p>';
+        return;
+      }
+
+      if (!habits.some(h => h.id === selectedPieHabitId)) {
+        selectedPieHabitId = habits.some(h => h.id === selectedPixelHabitId)
+          ? selectedPixelHabitId : habits[0].id;
+      }
+
+      const now = new Date();
+      const isCurrentYear = selectedPixelYear === now.getFullYear();
+      const elapsedDays = isCurrentYear
+        ? Math.max(1, Math.floor((now - new Date(selectedPixelYear, 0, 1)) / 86400000) + 1)
+        : (new Date(selectedPixelYear, 1, 29).getMonth() === 1 ? 366 : 365);
+
+      // Count completed days for daily/occasional habits and completed weeks for weekly habits.
+      const metrics = habits.map(h => {
+        const weekly = h.frequency === 'weekly';
+        const logs = weekly ? (appState.weeklyLogs?.[h.id] || {}) : (appState.dailyLogs?.[h.id] || {});
+        const count = Object.entries(logs).filter(([key, value]) =>
+          key.startsWith(String(selectedPixelYear)) && Number(value) > 0
+        ).length;
+        let denominator = elapsedDays;
+        if (weekly) {
+          const weekKeys = new Set();
+          const end = isCurrentYear ? now : new Date(selectedPixelYear, 11, 31);
+          for (let d = new Date(selectedPixelYear, 0, 1); d <= end; d.setDate(d.getDate() + 1)) {
+            weekKeys.add(getWeekKey(d));
+          }
+          denominator = Math.max(1, weekKeys.size);
+        }
+        const rate = Math.min(100, Math.round((count / Math.max(1, denominator)) * 100));
+        return { habit: h, color: getHabitColorObj(h.color).hex, rate, count, denominator, weekly };
       });
-      document.getElementById('pieCenterAvg').textContent = `${Math.round(metrics.reduce((s,m)=>s+m.rate,0)/metrics.length)}%`;
-      const r = 80, c = 2*Math.PI*r, total = metrics.reduce((s,m)=>s+Math.max(m.rate,2),0);
-      let off = 0;
-      svg.innerHTML = metrics.map(m => {
-        const len = (Math.max(m.rate,2)/total)*c;
-        const el = `<circle cx="110" cy="110" r="${r}" fill="none" stroke="${m.color}" stroke-width="28" stroke-dasharray="${Math.max(0,len-2)} ${c}" stroke-dashoffset="${-off}" />`;
-        off += len; return el;
-      }).join('');
-      list.innerHTML = metrics.map(m => `<div class="flex items-center justify-between text-xs p-2 rounded-xl bg-slate-50 dark:bg-slate-800"><span class="font-bold truncate">${m.habit.emoji||'✨'} ${escapeHtml(m.habit.name)}</span><span class="font-extrabold" style="color:${m.color}">${m.rate}%</span></div>`).join('');
+
+      const selected = metrics.find(m => m.habit.id === selectedPieHabitId) || metrics[0];
+      const radius = 80;
+      const circumference = 2 * Math.PI * radius;
+      const progressLength = circumference * selected.rate / 100;
+      center.textContent = `${selected.rate}%`;
+      centerLabel.textContent = selected.weekly ? 'Weeks completed' : 'Days completed';
+      svg.innerHTML = `
+        <circle cx="110" cy="110" r="${radius}" fill="none" stroke="#e2e8f0" stroke-width="28" />
+        <circle cx="110" cy="110" r="${radius}" fill="none" stroke="${selected.color}" stroke-width="28"
+          stroke-linecap="round" stroke-dasharray="${progressLength} ${circumference}" />`;
+
+      list.innerHTML = metrics.map(m => `
+        <button type="button" onclick="selectPieHabit('${m.habit.id}')"
+          aria-pressed="${m.habit.id === selectedPieHabitId}"
+          class="w-full flex items-center justify-between gap-2 text-xs p-2 rounded-xl border transition ${m.habit.id === selectedPieHabitId ? 'border-accent-500 bg-accent-50 dark:bg-slate-700' : 'border-transparent bg-slate-50 dark:bg-slate-800 hover:border-slate-300'}">
+          <span class="font-bold truncate text-left">${m.habit.emoji || '✨'} ${escapeHtml(m.habit.name)}</span>
+          <span class="font-extrabold shrink-0" style="color:${m.color}">${m.rate}%</span>
+        </button>`).join('');
+    }
+
+    function selectPieHabit(id) {
+      selectedPieHabitId = id;
+      renderCompletionPieChart();
     }
 
     function logPeriodFlowToday(flow) { const t = getTodayKey(); if (flow==='none') delete appState.periodLogs[t]; else appState.periodLogs[t]=flow; saveState(); renderAll(); }
