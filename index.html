@@ -308,6 +308,12 @@
             <button onclick="shiftPeriodMonth(1)" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Next →</button>
           </div>
           <div id="periodCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center"></div>
+          <div class="flex flex-wrap gap-x-4 gap-y-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:#fce7f3"></span>Spotting</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:#f9a8d4"></span>Light</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:#ec4899"></span>Medium</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:#be123c"></span>Heavy</span>
+          </div>
         </div>
       </section>
 
@@ -487,13 +493,19 @@
       window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
 
-    function setSyncBadge(status) {
+    function setSyncBadge(status, detail = '') {
       const pill = document.getElementById('syncStatusPill');
       if (!pill) return;
-      if (status === 'saving') pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Saving';
-      else if (status === 'offline') pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Offline';
-      else if (status === 'demo') pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span> Demo';
-      else pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced';
+      const states = {
+        saving: ['bg-amber-500 animate-pulse', 'Saving'],
+        offline: ['bg-rose-500', 'Offline'],
+        error: ['bg-orange-500', 'Sync Issue'],
+        demo: ['bg-violet-500', 'Demo'],
+        synced: ['bg-emerald-500', 'Synced']
+      };
+      const [dotClass, label] = states[status] || states.synced;
+      pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${dotClass}"></span> ${label}`;
+      pill.title = detail || label;
     }
 
     function applyStatePayload(payload, remoteUpdatedAtMs = 0) {
@@ -530,7 +542,7 @@
         setSyncBadge('synced');
       } catch (err) {
         console.error('Sync save error:', err);
-        setSyncBadge('offline');
+        setSyncBadge('error', err?.message || 'Supabase save failed');
       } finally {
         isSaving = false;
       }
@@ -564,7 +576,7 @@
         setSyncBadge('synced');
       } catch (err) {
         console.warn('Cloud pull error:', err);
-        setSyncBadge('offline');
+        setSyncBadge('error', err?.message || 'Supabase connection failed');
       }
     }
 
@@ -732,17 +744,31 @@
     }
 
     function switchView(viewName) {
+      const ids = {
+        dashboard: { section: 'viewDashboard', mobile: 'mNavDashboard', desktop: 'navDashboard' },
+        pixels: { section: 'viewPixels', mobile: 'mNavPixels', desktop: 'navPixels' },
+        period: { section: 'viewPeriod', mobile: 'mNavPeriod', desktop: 'navPeriod' },
+        myhabits: { section: 'viewMyHabits', mobile: 'mNavMyHabits', desktop: 'navMyHabits' }
+      };
+      if (!ids[viewName]) return;
+      if (viewName === 'period' && !appState.periodEnabled) viewName = 'dashboard';
       activeView = viewName;
-      ['dashboard','pixels','period','myhabits'].forEach(k => {
-        const sec = document.getElementById('view' + k[0].toUpperCase() + k.slice(1));
-        if (sec) sec.classList.toggle('hidden', k !== viewName);
-        const mBtn = document.getElementById('mNav' + k[0].toUpperCase() + k.slice(1));
-        if (mBtn) mBtn.className = k === viewName ? 'py-2 rounded-xl text-[11px] font-bold bg-accent-50 text-accent-600' : 'py-2 rounded-xl text-[11px] font-semibold text-slate-500';
-        const dBtn = document.getElementById('nav' + k[0].toUpperCase() + k.slice(1));
-        if (dBtn) dBtn.className = k === viewName ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm' : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300';
+
+      Object.entries(ids).forEach(([key, item]) => {
+        const section = document.getElementById(item.section);
+        const mobile = document.getElementById(item.mobile);
+        const desktop = document.getElementById(item.desktop);
+        if (section) section.classList.toggle('hidden', key !== viewName);
+        if (mobile) mobile.className = key === viewName
+          ? 'py-2 rounded-xl text-[11px] font-bold bg-accent-50 text-accent-600'
+          : 'py-2 rounded-xl text-[11px] font-semibold text-slate-500';
+        if (desktop) desktop.className = key === viewName
+          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300';
       });
-      refreshFromCloud(false);
+
       renderAll();
+      if (currentUser && !currentUser.isDemo) refreshFromCloud(false);
     }
 
     function syncPeriodVisibility() {
@@ -853,16 +879,22 @@
       document.getElementById('pixelActiveTitle').textContent = habit.name;
       document.getElementById('pixelActiveSubtitle').textContent = `${selectedPixelYear} · ${isDone?'Done':'Intensity'}`;
       const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], logs = appState.dailyLogs?.[habit.id] || {};
-      let activeDays = 0, html = '<div class="min-w-[620px] space-y-1.5">';
+      let activeDays = 0, html = '<div class="min-w-[760px] space-y-1.5">';
+      // Date numbers across the top, aligned with each day's pixel column.
+      html += '<div class="flex items-center gap-1 mb-2"><span class="w-9 shrink-0"></span>';
+      for (let d = 1; d <= 31; d++) {
+        html += `<span class="w-5 shrink-0 text-center text-[9px] font-bold text-slate-500">${d}</span>`;
+      }
+      html += '</div>';
       months.forEach((mName, mIdx) => {
         const dim = new Date(selectedPixelYear, mIdx+1, 0).getDate();
-        html += `<div class="flex items-center gap-1"><span class="w-9 text-[11px] font-bold text-slate-500">${mName}</span>`;
+        html += `<div class="flex items-center gap-1"><span class="w-9 shrink-0 text-[11px] font-bold text-slate-500">${mName}</span>`;
         for (let d=1;d<=31;d++) {
-          if (d>dim) html += `<span class="w-4 h-4 opacity-0"></span>`;
+          if (d>dim) html += `<span class="w-5 h-4 shrink-0 opacity-0"></span>`;
           else {
             const key = `${selectedPixelYear}-${String(mIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
             const lvl = Number(logs[key] || 0); if (lvl>0) activeDays++;
-            html += `<button type="button" onclick="cycleHabitIntensity('${habit.id}','${key}')" class="pixel-cell w-4 h-4 rounded-sm border ${lvl===0?'bg-slate-100 dark:bg-slate-800':''}" style="${lvl>0?`background:${isDone?colorObj.hex:colorObj.shades[lvl-1]}`:''}"></button>`;
+            html += `<button type="button" onclick="cycleHabitIntensity('${habit.id}','${key}')" class="pixel-cell w-5 h-4 shrink-0 rounded-sm border ${lvl===0?'bg-slate-100 dark:bg-slate-800':''}" style="${lvl>0?`background:${isDone?colorObj.hex:colorObj.shades[lvl-1]}`:''}"></button>`;
           }
         }
         html += '</div>';
@@ -906,8 +938,19 @@
       document.getElementById('periodMonthLabel').textContent = periodViewMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
       const first = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
       let html = ['S','M','T','W','T','F','S'].map(d=>`<div class="text-[11px] font-bold text-slate-400">${d}</div>`).join('') + Array(first).fill('<div></div>').join('');
-      const map = { spotting:'bg-violet-200 text-violet-950', light:'bg-violet-400 text-white', medium:'bg-violet-600 text-white', heavy:'bg-purple-900 text-white' };
-      for (let d=1;d<=dim;d++) { const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const f=appState.periodLogs?.[k]; html += `<button onclick="cyclePeriodDate('${k}')" class="p-2 rounded-xl border text-xs font-bold ${f?map[f]:'bg-slate-50 dark:bg-slate-800'}">${d}</button>`; }
+      const flowStyles = {
+        spotting: { background: '#fce7f3', color: '#9d174d', label: 'Spotting' },
+        light: { background: '#f9a8d4', color: '#831843', label: 'Light' },
+        medium: { background: '#ec4899', color: '#ffffff', label: 'Medium' },
+        heavy: { background: '#be123c', color: '#ffffff', label: 'Heavy' }
+      };
+      for (let d=1;d<=dim;d++) {
+        const k=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const flow=appState.periodLogs?.[k];
+        const style=flowStyles[flow];
+        const inlineStyle=style ? `background:${style.background};color:${style.color};border-color:${style.background}` : '';
+        html += `<button type="button" onclick="cyclePeriodDate('${k}')" title="${style ? style.label : 'No flow'}" class="min-h-11 p-1 rounded-xl border text-xs font-bold ${style ? '' : 'bg-slate-50 dark:bg-slate-800'}" style="${inlineStyle}"><span class="block">${d}</span>${style ? `<span class="block text-[8px] leading-tight font-semibold">${style.label}</span>` : ''}</button>`;
+      }
       document.getElementById('periodCalendarGrid').innerHTML = html;
     }
 
