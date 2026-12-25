@@ -992,7 +992,7 @@
       });
       mobile += '</div>';
       document.getElementById('pixelGridContainer').innerHTML = desktop + mobile;
-      document.getElementById('pixelActiveStats').innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">${activeDays} days</span>`;
+      document.getElementById('pixelActiveStats').innerHTML = `<span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-bold">${activeDateKeys.size} days</span>`;
       document.getElementById('pixelIntensityLegend').innerHTML = overall
         ? habits.map(h=>`<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${getHabitColorObj(h.color).hex}"></span>${h.emoji||'✨'} ${escapeHtml(h.name)}</span>`).join('')
         : (isDone ? `<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.hex}"></span>Done</span>` : (habit.intensityLabels||['L1','L2','L3','L4']).map((l,i)=>`<span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded" style="background:${colorObj.shades[i]}"></span>${escapeHtml(l)}</span>`).join(''));
