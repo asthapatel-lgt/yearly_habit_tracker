@@ -735,9 +735,53 @@
 
     function continueAsDemoGuest() {
       currentUser = { id: 'demo_guest', email: 'demo@local', name: 'Guest', isDemo: true };
+
+      // Rich sample content makes the live demo feel like a tracker in active use.
+      const demoHabits = [
+        { id: 'h_gym', name: 'Workout', emoji: '🏋️', frequency: 'daily', trackingMode: 'done', color: 'rose' },
+        { id: 'h_water', name: 'Drink 2L Water', emoji: '💧', frequency: 'daily', trackingMode: 'levels', color: 'cyan', intensityLabels: ['500ml','1L','1.5L','2L+'] },
+        { id: 'h_read', name: 'Read Books', emoji: '📖', frequency: 'daily', trackingMode: 'levels', color: 'violet', intensityLabels: ['10p','20p','35p','50p+'] },
+        { id: 'h_skincare', name: 'Skincare', emoji: '🧴', frequency: 'daily', trackingMode: 'done', color: 'rose' },
+        { id: 'h_yoga', name: 'Yoga', emoji: '🧘', frequency: 'weekly', trackingMode: 'done', color: 'emerald' },
+        { id: 'h_mealprep', name: 'Meal Prep', emoji: '🥗', frequency: 'occasional', trackingMode: 'done', color: 'amber' }
+      ];
+
+      const demoDailyLogs = {};
+      demoHabits.filter(h => h.frequency !== 'weekly').forEach(h => { demoDailyLogs[h.id] = {}; });
+      for (let daysAgo = 0; daysAgo < 35; daysAgo++) {
+        const date = new Date();
+        date.setDate(date.getDate() - daysAgo);
+        const key = formatDateKey(date);
+        if (daysAgo % 3 !== 1) demoDailyLogs.h_gym[key] = 4;
+        if (daysAgo % 5 !== 2) demoDailyLogs.h_water[key] = [2,3,4,3,2][daysAgo % 5];
+        if (daysAgo % 4 !== 1) demoDailyLogs.h_read[key] = [1,2,3,4][daysAgo % 4];
+        if (daysAgo % 6 !== 2) demoDailyLogs.h_skincare[key] = 4;
+        if (daysAgo % 7 === 0 || daysAgo % 7 === 3) demoDailyLogs.h_mealprep[key] = 4;
+      }
+
+      const demoWeeklyLogs = { h_yoga: {} };
+      for (let weeksAgo = 0; weeksAgo < 5; weeksAgo++) {
+        const weekDate = new Date();
+        weekDate.setDate(weekDate.getDate() - weeksAgo * 7);
+        demoWeeklyLogs.h_yoga[getWeekKey(weekDate)] = 4;
+      }
+
+      // Example cycle log: a four-day period beginning about three weeks ago.
+      const demoPeriodLogs = {};
+      for (let offset = 0; offset < 4; offset++) {
+        const periodDate = new Date();
+        periodDate.setDate(periodDate.getDate() - 23 + offset);
+        demoPeriodLogs[formatDateKey(periodDate)] = ['heavy','medium','light','spotting'][offset];
+      }
+
       appState = {
-        habits: [{ id: 'h_read', name: 'Read Books', emoji: '📖', frequency: 'daily', trackingMode: 'levels', color: 'violet', intensityLabels: ['10p','20p','35p','50p+'] }],
-        dailyLogs: {}, weeklyLogs: {}, periodEnabled: false, cycleLength: 28, periodLogs: {}, updatedAt: Date.now()
+        habits: demoHabits,
+        dailyLogs: demoDailyLogs,
+        weeklyLogs: demoWeeklyLogs,
+        periodEnabled: true,
+        cycleLength: 28,
+        periodLogs: demoPeriodLogs,
+        updatedAt: Date.now()
       };
       setSyncBadge('demo');
       enterAppShell();
