@@ -751,6 +751,8 @@
       // Demo activity covers the complete 2026 calendar year.
       const demoDailyLogs = {};
       demoHabits.filter(h => h.frequency !== 'weekly').forEach(h => { demoDailyLogs[h.id] = {}; });
+      // Keep the actual demo completion dates for weekly habits too, so Year in Pixels can display them.
+      demoDailyLogs.h_yoga = {};
       for (let dayIndex = 0; dayIndex < 365; dayIndex++) {
         const date = new Date(2026, 0, 1 + dayIndex);
         const key = formatDateKey(date);
@@ -758,7 +760,10 @@
         if (dayIndex % 6 !== 2) demoDailyLogs.h_shower[key] = 4;
         if (dayIndex % 5 !== 2) demoDailyLogs.h_water[key] = [2,3,4,3,2][dayIndex % 5];
         if (dayIndex % 4 !== 1) demoDailyLogs.h_steps[key] = [1,2,3,4][dayIndex % 4];
-        if (dayIndex % 7 === 0 || dayIndex % 7 === 3) demoDailyLogs.h_mealprep[key] = 4;
+        if (dayIndex % 7 === 0 || dayIndex % 7 === 3) {
+          demoDailyLogs.h_mealprep[key] = 4;
+          demoDailyLogs.h_yoga[key] = 4;
+        }
       }
 
       const demoWeeklyLogs = { h_yoga: {} };
