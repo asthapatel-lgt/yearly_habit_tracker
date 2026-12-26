@@ -485,8 +485,10 @@
     }
 
     let currentUser = null, realtimeChannel = null, syncPollTimer = null, isSaving = false;
-    let activeView = 'dashboard', selectedPixelHabitId = 'all', selectedPieHabitId = 'all', selectedPixelYear = new Date().getFullYear();
+    let activeView = 'dashboard', selectedPixelHabitId = 'all', selectedPieHabitId = 'all', selectedPixelYear = 2026;
+    // Open the calendar on the current month, while keeping navigation within 2026–2028.
     let periodViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    if (periodViewMonth < new Date(2026, 0, 1) || periodViewMonth > new Date(2028, 11, 1)) periodViewMonth = new Date(2026, 0, 1);
     let modalSelectedFreq = 'daily', modalSelectedMode = 'levels', modalSelectedColor = 'violet';
     let appState = { habits: [], dailyLogs: {}, weeklyLogs: {}, periodEnabled: false, cycleLength: 28, periodLogs: {}, updatedAt: 0 };
 
@@ -738,39 +740,37 @@
 
       // Rich sample content makes the live demo feel like a tracker in active use.
       const demoHabits = [
-        { id: 'h_gym', name: 'Workout', emoji: '🏋️', frequency: 'daily', trackingMode: 'done', color: 'rose' },
-        { id: 'h_water', name: 'Drink 2L Water', emoji: '💧', frequency: 'daily', trackingMode: 'levels', color: 'cyan', intensityLabels: ['500ml','1L','1.5L','2L+'] },
-        { id: 'h_read', name: 'Read Books', emoji: '📖', frequency: 'daily', trackingMode: 'levels', color: 'violet', intensityLabels: ['10p','20p','35p','50p+'] },
-        { id: 'h_skincare', name: 'Skincare', emoji: '🧴', frequency: 'daily', trackingMode: 'done', color: 'rose' },
+        { id: 'h_gym', name: 'GYM', emoji: '🏋️', frequency: 'daily', trackingMode: 'done', color: 'rose' },
+        { id: 'h_shower', name: 'Shower', emoji: '🚿', frequency: 'daily', trackingMode: 'done', color: 'cyan' },
+        { id: 'h_water', name: 'Water intake', emoji: '💧', frequency: 'daily', trackingMode: 'levels', color: 'blue', intensityLabels: ['500ml','1L','1.5L','2L+'] },
+        { id: 'h_steps', name: 'Steps', emoji: '👟', frequency: 'daily', trackingMode: 'levels', color: 'violet', intensityLabels: ['2k','5k','8k','10k+'] },
         { id: 'h_yoga', name: 'Yoga', emoji: '🧘', frequency: 'weekly', trackingMode: 'done', color: 'emerald' },
         { id: 'h_mealprep', name: 'Meal Prep', emoji: '🥗', frequency: 'occasional', trackingMode: 'done', color: 'amber' }
       ];
 
+      // Demo activity covers the complete 2026 calendar year.
       const demoDailyLogs = {};
       demoHabits.filter(h => h.frequency !== 'weekly').forEach(h => { demoDailyLogs[h.id] = {}; });
-      for (let daysAgo = 0; daysAgo < 35; daysAgo++) {
-        const date = new Date();
-        date.setDate(date.getDate() - daysAgo);
+      for (let dayIndex = 0; dayIndex < 365; dayIndex++) {
+        const date = new Date(2026, 0, 1 + dayIndex);
         const key = formatDateKey(date);
-        if (daysAgo % 3 !== 1) demoDailyLogs.h_gym[key] = 4;
-        if (daysAgo % 5 !== 2) demoDailyLogs.h_water[key] = [2,3,4,3,2][daysAgo % 5];
-        if (daysAgo % 4 !== 1) demoDailyLogs.h_read[key] = [1,2,3,4][daysAgo % 4];
-        if (daysAgo % 6 !== 2) demoDailyLogs.h_skincare[key] = 4;
-        if (daysAgo % 7 === 0 || daysAgo % 7 === 3) demoDailyLogs.h_mealprep[key] = 4;
+        if (dayIndex % 3 !== 1) demoDailyLogs.h_gym[key] = 4;
+        if (dayIndex % 6 !== 2) demoDailyLogs.h_shower[key] = 4;
+        if (dayIndex % 5 !== 2) demoDailyLogs.h_water[key] = [2,3,4,3,2][dayIndex % 5];
+        if (dayIndex % 4 !== 1) demoDailyLogs.h_steps[key] = [1,2,3,4][dayIndex % 4];
+        if (dayIndex % 7 === 0 || dayIndex % 7 === 3) demoDailyLogs.h_mealprep[key] = 4;
       }
 
       const demoWeeklyLogs = { h_yoga: {} };
-      for (let weeksAgo = 0; weeksAgo < 5; weeksAgo++) {
-        const weekDate = new Date();
-        weekDate.setDate(weekDate.getDate() - weeksAgo * 7);
-        demoWeeklyLogs.h_yoga[getWeekKey(weekDate)] = 4;
+      for (let dayIndex = 0; dayIndex < 365; dayIndex++) {
+        const date = new Date(2026, 0, 1 + dayIndex);
+        if (date.getDay() === 0 || date.getDay() === 3) demoWeeklyLogs.h_yoga[getWeekKey(date)] = 4;
       }
 
-      // Example cycle log: a four-day period beginning about three weeks ago.
+      // Example cycle log in January 2026.
       const demoPeriodLogs = {};
       for (let offset = 0; offset < 4; offset++) {
-        const periodDate = new Date();
-        periodDate.setDate(periodDate.getDate() - 23 + offset);
+        const periodDate = new Date(2026, 0, 18 + offset);
         demoPeriodLogs[formatDateKey(periodDate)] = ['heavy','medium','light','spotting'][offset];
       }
 
@@ -929,8 +929,7 @@
 
     function renderYearInPixels() {
       const sel = document.getElementById('pixelHabitSelect'), ySel = document.getElementById('pixelYearSelect'), pills = document.getElementById('pixelQuickPills');
-      const curY = new Date().getFullYear();
-      ySel.innerHTML = [curY-1,curY,curY+1].map(y => `<option value="${y}" ${y===selectedPixelYear?'selected':''}>${y}</option>`).join('');
+      ySel.innerHTML = [2026, 2027, 2028].map(y => `<option value="${y}" ${y===selectedPixelYear?'selected':''}>${y}</option>`).join('');
       const habits = appState.habits || [];
       if (!habits.length) { document.getElementById('pixelGridContainer').innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No habits yet.</p>`; return; }
       if (selectedPixelHabitId !== 'all' && !habits.some(h => h.id === selectedPixelHabitId)) selectedPixelHabitId = 'all';
@@ -948,7 +947,7 @@
       const cellFor = (mIdx, d) => {
         const key = `${selectedPixelYear}-${String(mIdx+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         let lvl = 0, bg = '';
-        let tooltip = `${key} · No tasks completed`;
+        let tooltip = `${key}\nNo tasks completed`;
         if (overall) {
           const completedHabits = habits.filter(h => Number(appState.dailyLogs?.[h.id]?.[key] || 0) > 0);
           lvl = completedHabits.length;
@@ -958,8 +957,12 @@
             const stripe = 100 / colors.length;
             const stops = colors.map((color, i) => `${color} ${i * stripe}% ${(i + 1) * stripe}%`).join(', ');
             bg = `background:linear-gradient(90deg,${stops})`;
-            tooltip = `${key} · Done: ${completedHabits.map(h => h.name).join(', ')}`;
           }
+          const date = new Date(`${key}T12:00:00`);
+          const day = date.getDate();
+          const suffix = (day % 100 >= 11 && day % 100 <= 13) ? 'th' : ({1:'st',2:'nd',3:'rd'}[day % 10] || 'th');
+          const dateLabel = `${day}${suffix} ${date.toLocaleDateString('en-US',{month:'short'})}`;
+          tooltip = [dateLabel, ...completedHabits.map(h => h.name)].join('\n');
         } else {
           lvl = Number(logs[key] || 0);
           if (lvl > 0) activeDateKeys.add(key);
@@ -1063,11 +1066,21 @@
     function logPeriodFlowToday(flow) { const t = getTodayKey(); if (flow==='none') delete appState.periodLogs[t]; else appState.periodLogs[t]=flow; saveState(); renderAll(); }
     function cyclePeriodDate(key) { const o=[null,'spotting','light','medium','heavy']; const n=o[(o.indexOf(appState.periodLogs[key]||null)+1)%o.length]; if(!n) delete appState.periodLogs[key]; else appState.periodLogs[key]=n; saveState(); renderAll(); }
     function updateCycleLength(v) { appState.cycleLength = Math.min(45,Math.max(20,Number(v)||28)); saveState(); renderPeriodSection(); }
-    function shiftPeriodMonth(d) { periodViewMonth = new Date(periodViewMonth.getFullYear(), periodViewMonth.getMonth()+d, 1); renderPeriodSection(); }
+    function shiftPeriodMonth(d) {
+      const nextMonth = new Date(periodViewMonth.getFullYear(), periodViewMonth.getMonth() + d, 1);
+      const minMonth = new Date(2026, 0, 1), maxMonth = new Date(2028, 11, 1);
+      if (nextMonth < minMonth || nextMonth > maxMonth) return;
+      periodViewMonth = nextMonth;
+      renderPeriodSection();
+    }
     function renderPeriodSection() {
       if (!appState.periodEnabled) return;
       const y = periodViewMonth.getFullYear(), m = periodViewMonth.getMonth();
       document.getElementById('periodMonthLabel').textContent = periodViewMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      const prevButton = document.querySelector('#viewPeriod button[onclick="shiftPeriodMonth(-1)"]');
+      const nextButton = document.querySelector('#viewPeriod button[onclick="shiftPeriodMonth(1)"]');
+      if (prevButton) { const disabled = y === 2026 && m === 0; prevButton.disabled = disabled; prevButton.classList.toggle('opacity-40', disabled); prevButton.classList.toggle('cursor-not-allowed', disabled); }
+      if (nextButton) { const disabled = y === 2028 && m === 11; nextButton.disabled = disabled; nextButton.classList.toggle('opacity-40', disabled); nextButton.classList.toggle('cursor-not-allowed', disabled); }
       const first = new Date(y,m,1).getDay(), dim = new Date(y,m+1,0).getDate();
       let html = ['S','M','T','W','T','F','S'].map(d=>`<div class="text-[11px] font-bold text-slate-400">${d}</div>`).join('') + Array(first).fill('<div></div>').join('');
       const flowStyles = {
