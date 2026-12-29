@@ -463,12 +463,24 @@
     const HABIT_COLORS = [
       { id: 'violet', name: 'Violet', hex: '#7c3aed', shades: ['#ede9fe','#c4b5fd','#8b5cf6','#6d28d9'] },
       { id: 'purple', name: 'Purple', hex: '#9333ea', shades: ['#f3e8ff','#d8b4fe','#a855f7','#7e22ce'] },
-      { id: 'emerald', name: 'Emerald', hex: '#059669', shades: ['#d1fae5','#6ee7b7','#10b981','#047857'] },
-      { id: 'amber', name: 'Amber', hex: '#d97706', shades: ['#fef3c7','#fcd34d','#f59e0b','#b45309'] },
-      { id: 'teal', name: 'Teal', hex: '#0d9488', shades: ['#ccfbf1','#5eead4','#14b8a6','#0f766e'] },
+      { id: 'pink', name: 'Pink', hex: '#ec4899', shades: ['#fce7f3','#f9a8d4','#ec4899','#be185d'] },
+      { id: 'hotpink', name: 'Hot Pink', hex: '#db2777', shades: ['#fce7f3','#f472b6','#db2777','#9d174d'] },
       { id: 'rose', name: 'Rose', hex: '#e11d48', shades: ['#ffe4e6','#fda4af','#f43f5e','#be123c'] },
+      { id: 'red', name: 'Red', hex: '#ef4444', shades: ['#fee2e2','#fca5a5','#ef4444','#b91c1c'] },
+      { id: 'orange', name: 'Orange', hex: '#f97316', shades: ['#ffedd5','#fdba74','#f97316','#c2410c'] },
+      { id: 'amber', name: 'Amber', hex: '#d97706', shades: ['#fef3c7','#fcd34d','#f59e0b','#b45309'] },
+      { id: 'yellow', name: 'Yellow', hex: '#eab308', shades: ['#fef9c3','#fde047','#eab308','#a16207'] },
+      { id: 'lime', name: 'Lime', hex: '#84cc16', shades: ['#ecfccb','#bef264','#84cc16','#4d7c0f'] },
+      { id: 'emerald', name: 'Emerald', hex: '#059669', shades: ['#d1fae5','#6ee7b7','#10b981','#047857'] },
+      { id: 'green', name: 'Green', hex: '#16a34a', shades: ['#dcfce7','#86efac','#22c55e','#15803d'] },
+      { id: 'teal', name: 'Teal', hex: '#0d9488', shades: ['#ccfbf1','#5eead4','#14b8a6','#0f766e'] },
       { id: 'cyan', name: 'Cyan', hex: '#0891b2', shades: ['#cffafe','#67e8f9','#06b6d4','#0e7490'] },
-      { id: 'indigo', name: 'Indigo', hex: '#4f46e5', shades: ['#e0e7ff','#a5b4fc','#6366f1','#4338ca'] }
+      { id: 'sky', name: 'Sky Blue', hex: '#0284c7', shades: ['#e0f2fe','#7dd3fc','#0ea5e9','#0369a1'] },
+      { id: 'blue', name: 'Blue', hex: '#2563eb', shades: ['#dbeafe','#93c5fd','#3b82f6','#1d4ed8'] },
+      { id: 'indigo', name: 'Indigo', hex: '#4f46e5', shades: ['#e0e7ff','#a5b4fc','#6366f1','#4338ca'] },
+      { id: 'fuchsia', name: 'Fuchsia', hex: '#c026d3', shades: ['#fae8ff','#e879f9','#d946ef','#a21caf'] },
+      { id: 'coral', name: 'Coral', hex: '#fb7185', shades: ['#ffe4e6','#fda4af','#fb7185','#e11d48'] },
+      { id: 'mint', name: 'Mint', hex: '#10b981', shades: ['#d1fae5','#6ee7b7','#34d399','#047857'] }
     ];
 
     function getHabitColorObj(id) { return HABIT_COLORS.find(c => c.id === id) || HABIT_COLORS[0]; }
@@ -1118,9 +1130,22 @@
     function setTrackingMode(m) { modalSelectedMode = m; document.getElementById('modeBtn_done').className = m==='done'?'py-2.5 rounded-xl border-2 border-accent-600 bg-accent-50 text-accent-600':'py-2.5 rounded-xl border'; document.getElementById('modeBtn_levels').className = m==='levels'?'py-2.5 rounded-xl border-2 border-accent-600 bg-accent-50 text-accent-600':'py-2.5 rounded-xl border'; document.getElementById('intensityLabelsSection').classList.toggle('hidden', m==='done'); }
     function selectModalColor(id) { modalSelectedColor = id; renderModalColorSwatches(); }
     function renderModalColorSwatches() {
-      document.getElementById('modalColorSwatches').innerHTML = HABIT_COLORS.map(c => `<button type="button" onclick="selectModalColor('${c.id}')" class="w-7 h-7 rounded-full ${c.id===modalSelectedColor?'ring-2 ring-offset-2 ring-slate-900':''}" style="background:${c.hex}"></button>`).join('');
+      document.getElementById('modalColorSwatches').innerHTML =
+        HABIT_COLORS.map(c => `
+          <button
+            type="button"
+            title="${c.name}"
+            aria-label="${c.name}"
+            onclick="selectModalColor('${c.id}')"
+            class="w-8 h-8 rounded-full transition-transform hover:scale-110 ${c.id === modalSelectedColor ? 'ring-2 ring-offset-2 ring-slate-900 scale-110' : ''}"
+            style="background:${c.hex}">
+          </button>
+        `).join('');
+
       const co = getHabitColorObj(modalSelectedColor);
-      [1,2,3,4].forEach(i => document.getElementById('previewSwatch'+i).style.backgroundColor = co.shades[i-1]);
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById('previewSwatch' + i).style.backgroundColor = co.shades[i - 1];
+      });
     }
     function applyIntensityPreset(p) {
       const map = { pages:['10p','20p','35p','50p+'], duration:['15m','30m','45m','60m+'], sessions:['1x','2x','3x','4x+'], effort:['Light','Med','Strong','Peak'] };
