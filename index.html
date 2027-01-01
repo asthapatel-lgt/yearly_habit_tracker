@@ -289,7 +289,7 @@
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-extrabold">Completion Breakdown</h3>
-              <span id="pieYearLabel" class="text-xs text-slate-400">2026</span>
+              <span id="pieYearLabel" class="text-xs text-slate-400">2027</span>
             </div>
             <div class="relative flex items-center justify-center my-2">
               <svg id="completionPieSvg" viewBox="0 0 220 220" class="w-48 h-48 transform -rotate-90 overflow-visible"></svg>
@@ -487,17 +487,18 @@
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function formatDateKey(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function getTodayKey() { return formatDateKey(new Date()); }
+    // Each year's Week 1 begins on January 1. Weeks are consecutive
+    // seven-day blocks counted from that date (not ISO calendar weeks).
     function getWeekKey(dateObj = new Date()) {
-      const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
-      const dayNum = d.getUTCDay() || 7;
-      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+      const year = dateObj.getFullYear();
+      const yearStart = new Date(year, 0, 1);
+      const dayOfYear = Math.floor((new Date(year, dateObj.getMonth(), dateObj.getDate()) - yearStart) / 86400000) + 1;
+      const weekNo = Math.ceil(dayOfYear / 7);
+      return `${year}-W${String(weekNo).padStart(2, '0')}`;
     }
 
     let currentUser = null, realtimeChannel = null, syncPollTimer = null, isSaving = false;
-    let activeView = 'dashboard', selectedPixelHabitId = 'all', selectedPieHabitId = 'all', selectedPixelYear = 2026;
+    let activeView = 'dashboard', selectedPixelHabitId = 'all', selectedPieHabitId = 'all', selectedPixelYear = new Date().getFullYear();
     // Open the calendar on the current month, while keeping navigation within 2026–2028.
     let periodViewMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     if (periodViewMonth < new Date(2026, 0, 1) || periodViewMonth > new Date(2028, 11, 1)) periodViewMonth = new Date(2026, 0, 1);
@@ -946,7 +947,10 @@
 
     function renderYearInPixels() {
       const sel = document.getElementById('pixelHabitSelect'), ySel = document.getElementById('pixelYearSelect'), pills = document.getElementById('pixelQuickPills');
-      ySel.innerHTML = [2026, 2027, 2028].map(y => `<option value="${y}" ${y===selectedPixelYear?'selected':''}>${y}</option>`).join('');
+      const availablePixelYears = [2027, 2028, 2029];
+      if (!availablePixelYears.includes(selectedPixelYear)) selectedPixelYear = new Date().getFullYear();
+      if (!availablePixelYears.includes(selectedPixelYear)) selectedPixelYear = availablePixelYears[0];
+      ySel.innerHTML = availablePixelYears.map(y => `<option value="${y}" ${y===selectedPixelYear?'selected':''}>${y}</option>`).join('');
       const habits = appState.habits || [];
       if (!habits.length) { document.getElementById('pixelGridContainer').innerHTML = `<p class="text-xs text-slate-400 py-8 text-center">No habits yet.</p>`; return; }
       if (selectedPixelHabitId !== 'all' && !habits.some(h => h.id === selectedPixelHabitId)) selectedPixelHabitId = 'all';
